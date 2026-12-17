@@ -1,0 +1,3785 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>微信读书年度看板</title>
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("weread_kanban_theme");
+        if (saved === "light" || saved === "dark") {
+          document.documentElement.dataset.theme = saved;
+        }
+      } catch (_) { }
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #F6F8FB;
+      --surface: #FFFFFF;
+      --surface-subtle: #F0F4F9;
+      --border: #E4ECF4;
+      --border-strong: #CBD8E6;
+      --ink: #14213D;
+      --ink-secondary: #5B6E87;
+      --ink-muted: #8B9BB2;
+      --accent: #1B88EE;
+      --accent-dark: #116CC4;
+      --accent-soft: #EBF5FF;
+      --accent-border: #BFDBFE;
+      --btn-primary-bg: #1B88EE;
+      --btn-primary-hover: #116CC4;
+      --btn-primary-shadow: 0 2px 8px rgba(27, 136, 238, 0.25);
+      --brand-shadow: 0 4px 12px rgba(27, 136, 238, 0.25);
+      --bar-idle: #C5DDF6;
+      --bar-hover: #74B5F4;
+      --bar-empty: #E7EEF6;
+      --bar-gradient: linear-gradient(90deg, #5BA8F5 0%, #1B88EE 100%);
+      --bar-manual-gradient: linear-gradient(90deg, #2DD4BF 0%, #0D9488 100%);
+      --rank-2: #3B82F6;
+      --rank-3: #60A5FA;
+      --teal: #0D9488;
+      --teal-soft: #E6F7F5;
+      --teal-ink: #0F766E;
+      --amber: #D97706;
+      --amber-soft: #FEF3C7;
+      --amber-border: #FCD34D;
+      --amber-ink: #92400E;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --danger-border: #FECACA;
+      --progress-track: #DCE6F2;
+      --tooltip-bg: #14213D;
+      --tooltip-ink: #FFFFFF;
+      --tooltip-border: transparent;
+      --modal-backdrop: rgba(20, 33, 61, 0.42);
+      --shadow-sm: 0 1px 2px rgba(20, 33, 61, 0.04);
+      --shadow-md: 0 8px 24px rgba(20, 33, 61, 0.08);
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --bg: #0D1422;
+        --surface: #141E30;
+        --surface-subtle: #1B273D;
+        --border: #24334C;
+        --border-strong: #334868;
+        --ink: #E8EFF8;
+        --ink-secondary: #9DB0C9;
+        --ink-muted: #6E84A3;
+        --accent: #4DA3FF;
+        --accent-dark: #74B9FF;
+        --accent-soft: rgba(77, 163, 255, 0.16);
+        --accent-border: rgba(77, 163, 255, 0.35);
+        --btn-primary-bg: #2589F5;
+        --btn-primary-hover: #1A76DE;
+        --btn-primary-shadow: 0 2px 10px rgba(37, 137, 245, 0.28);
+        --brand-shadow: 0 4px 14px rgba(27, 136, 238, 0.35);
+        --bar-idle: #2A4365;
+        --bar-hover: #3B6CA8;
+        --bar-empty: #1C2940;
+        --bar-gradient: linear-gradient(90deg, #3B82F6 0%, #60A5FA 100%);
+        --bar-manual-gradient: linear-gradient(90deg, #14B8A6 0%, #2DD4BF 100%);
+        --rank-2: #60A5FA;
+        --rank-3: #93C5FD;
+        --teal: #2DD4BF;
+        --teal-soft: rgba(45, 212, 191, 0.14);
+        --teal-ink: #5EEAD4;
+        --amber: #FBBF24;
+        --amber-soft: rgba(251, 191, 36, 0.14);
+        --amber-border: rgba(251, 191, 36, 0.35);
+        --amber-ink: #FDE68A;
+        --danger: #F87171;
+        --danger-soft: rgba(248, 113, 113, 0.14);
+        --danger-border: rgba(248, 113, 113, 0.35);
+        --progress-track: #24334C;
+        --tooltip-bg: #24344D;
+        --tooltip-ink: #F1F5F9;
+        --tooltip-border: #364B6B;
+        --modal-backdrop: rgba(5, 10, 20, 0.68);
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+        --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+      }
+
+      :root:not([data-theme="light"]) .book-cover img {
+        filter: brightness(0.94);
+      }
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0D1422;
+      --surface: #141E30;
+      --surface-subtle: #1B273D;
+      --border: #24334C;
+      --border-strong: #334868;
+      --ink: #E8EFF8;
+      --ink-secondary: #9DB0C9;
+      --ink-muted: #6E84A3;
+      --accent: #4DA3FF;
+      --accent-dark: #74B9FF;
+      --accent-soft: rgba(77, 163, 255, 0.16);
+      --accent-border: rgba(77, 163, 255, 0.35);
+      --btn-primary-bg: #2589F5;
+      --btn-primary-hover: #1A76DE;
+      --btn-primary-shadow: 0 2px 10px rgba(37, 137, 245, 0.28);
+      --brand-shadow: 0 4px 14px rgba(27, 136, 238, 0.35);
+      --bar-idle: #2A4365;
+      --bar-hover: #3B6CA8;
+      --bar-empty: #1C2940;
+      --bar-gradient: linear-gradient(90deg, #3B82F6 0%, #60A5FA 100%);
+      --bar-manual-gradient: linear-gradient(90deg, #14B8A6 0%, #2DD4BF 100%);
+      --rank-2: #60A5FA;
+      --rank-3: #93C5FD;
+      --teal: #2DD4BF;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --teal-ink: #5EEAD4;
+      --amber: #FBBF24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --amber-ink: #FDE68A;
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.14);
+      --danger-border: rgba(248, 113, 113, 0.35);
+      --progress-track: #24334C;
+      --tooltip-bg: #24344D;
+      --tooltip-ink: #F1F5F9;
+      --tooltip-border: #364B6B;
+      --modal-backdrop: rgba(5, 10, 20, 0.68);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    :root[data-theme="dark"] .book-cover img {
+      filter: brightness(0.94);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .page-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #1B88EE 0%, #0E66C2 100%);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--brand-shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 1px;
+    }
+
+    .year-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .year-selector select {
+      border: none;
+      background: transparent;
+      font-weight: 600;
+      font-size: 15px;
+      color: var(--ink);
+      padding: 2px 4px;
+      cursor: pointer;
+    }
+
+    select option {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .readonly-year-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 600;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .actions-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-theme {
+      padding: 7px 11px;
+      color: var(--ink-secondary);
+    }
+
+    .btn-theme:hover:not(:disabled) {
+      color: var(--ink);
+    }
+
+    .btn-theme svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    #themeToggleIcon {
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 13px;
+      font-size: 13px;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      border-color: var(--btn-primary-bg);
+      color: #fff;
+      box-shadow: var(--btn-primary-shadow);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-primary-hover);
+      border-color: var(--btn-primary-hover);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--ink-secondary);
+      padding: 6px 10px;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      color: var(--ink);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      border-color: transparent;
+      box-shadow: none;
+      color: var(--ink-muted);
+      padding: 5px 9px;
+      font-size: 12px;
+    }
+
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    /* Alert Banner */
+    .banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-ink);
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+
+    .banner.show {
+      display: flex;
+    }
+
+    /* Card */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-grid.has-category {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .kpi-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+    }
+
+    .kpi-grid.has-category .kpi-card-category {
+      grid-column: span 2;
+      justify-content: flex-start;
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .kpi-value {
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .kpi-sub {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .kpi-stat-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .stat-pill {
+      background: var(--surface-subtle);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .stat-pill strong {
+      color: var(--ink);
+      font-weight: 600;
+      margin-left: 4px;
+    }
+
+    .kpi-cat-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 22px;
+      margin-top: 4px;
+    }
+
+    .kpi-cat-row {
+      display: grid;
+      grid-template-columns: minmax(64px, auto) 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .kpi-cat-name {
+      color: var(--ink);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .kpi-cat-bar-bg {
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      min-width: 48px;
+    }
+
+    .kpi-cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--bar-gradient);
+    }
+
+    .kpi-cat-val {
+      color: var(--ink-muted);
+      white-space: nowrap;
+      font-size: 12px;
+    }
+
+    /* Monthly Chart Card */
+    .chart-card {
+      padding: 22px 24px 18px;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .month-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .month-filter-chip button {
+      border: none;
+      background: transparent;
+      color: var(--accent-dark);
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 230px;
+      display: block;
+      overflow: visible;
+      user-select: none;
+    }
+
+    .chart-svg-yearly {
+      height: 185px;
+    }
+
+    .bar-group {
+      cursor: pointer;
+    }
+
+    .bar-rect {
+      transition: fill 0.16s ease, opacity 0.16s ease;
+    }
+
+    .bar-group:hover .bar-rect:not(.is-selected) {
+      fill: var(--bar-hover);
+    }
+
+    .bar-label-top {
+      font-size: 11px;
+      font-weight: 600;
+      fill: var(--ink-secondary);
+      pointer-events: none;
+      transition: fill 0.16s ease;
+    }
+
+    .bar-group.is-selected .bar-label-top {
+      fill: var(--accent-dark);
+    }
+
+    .bar-axis-label {
+      font-size: 12px;
+      fill: var(--ink-secondary);
+      pointer-events: none;
+    }
+
+    .bar-group.is-selected .bar-axis-label {
+      fill: var(--accent-dark);
+      font-weight: 700;
+    }
+
+    .chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      background: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      border: 1px solid var(--tooltip-border);
+      padding: 8px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translate(-50%, -8px);
+      transition: opacity 0.12s ease;
+      white-space: nowrap;
+      z-index: 20;
+    }
+
+    .chart-tooltip.visible {
+      opacity: 1;
+    }
+
+    /* Ranking Card */
+    .ranking-card {
+      padding: 22px 24px;
+      margin-bottom: 20px;
+    }
+
+    .book-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .book-row {
+      display: grid;
+      grid-template-columns: 32px 42px minmax(0, 1.4fr) minmax(110px, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 12px;
+      border-radius: var(--radius-md);
+      transition: background 0.14s ease;
+    }
+
+    .book-row:hover {
+      background: var(--bg);
+    }
+
+    .book-rank {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      text-align: center;
+    }
+
+    .book-rank.top-1 {
+      color: var(--accent);
+      font-size: 16px;
+    }
+
+    .book-rank.top-2 {
+      color: var(--rank-2);
+    }
+
+    .book-rank.top-3 {
+      color: var(--rank-3);
+    }
+
+    .book-cover {
+      width: 42px;
+      height: 58px;
+      border-radius: 6px;
+      overflow: hidden;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      position: relative;
+    }
+
+    .book-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-cover-fallback {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    .book-meta {
+      min-width: 0;
+    }
+
+    .book-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .book-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    a.book-title-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      text-decoration: none;
+      max-width: 100%;
+      transition: color 0.14s ease;
+    }
+
+    a.book-title-link .book-title-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    a.book-title-link .ext-icon {
+      flex-shrink: 0;
+      color: var(--ink-muted);
+      transition: color 0.14s ease, transform 0.14s ease;
+    }
+
+    a.book-title-link:hover {
+      color: var(--accent);
+    }
+
+    a.book-title-link:hover .book-title-text {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    a.book-title-link:hover .ext-icon {
+      color: var(--accent);
+      transform: translate(1px, -1px);
+    }
+
+    a.book-cover-link {
+      display: block;
+      width: 100%;
+      height: 100%;
+      text-decoration: none;
+    }
+
+    .book-author {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-manual {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .badge-album {
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .badge-tag {
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .book-bar-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 5px;
+    }
+
+    .book-duration {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .book-progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .book-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--bar-gradient);
+    }
+
+    .book-progress-fill.is-manual {
+      background: var(--bar-manual-gradient);
+    }
+
+    .book-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      min-width: 56px;
+    }
+
+    /* Insights Strip (optional secondary info) */
+    .insights-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    .insight-card {
+      padding: 18px 22px;
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .cat-row {
+      display: grid;
+      grid-template-columns: 88px 1fr auto;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+    }
+
+    .cat-name {
+      color: var(--ink);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .cat-bar-bg {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .cat-val {
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    .time-spark {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      align-items: end;
+      gap: 3px;
+      height: 76px;
+      margin-top: 14px;
+      padding-bottom: 4px;
+    }
+
+    .time-col {
+      background: var(--bar-idle);
+      border-radius: 3px 3px 1px 1px;
+      min-height: 3px;
+      transition: background 0.14s ease;
+    }
+
+    .time-col.peak {
+      background: var(--accent);
+    }
+
+    .time-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 4px;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 64px 24px;
+      max-width: 560px;
+      margin: 24px auto;
+    }
+
+    .empty-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+    }
+
+    .empty-state h2 {
+      margin: 0 0 8px;
+      font-size: 19px;
+    }
+
+    .empty-state p {
+      margin: 0 0 22px;
+      color: var(--ink-secondary);
+      font-size: 14px;
+    }
+
+    .empty-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty-inline {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--ink-muted);
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-backdrop);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .modal-head {
+      padding: 18px 22px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .modal-body {
+      padding: 18px 22px;
+      overflow-y: auto;
+    }
+
+    .modal-foot {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      background: var(--bg);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field input[type="password"],
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: 9px;
+      background: var(--surface);
+      font-size: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-help {
+      font-size: 12px;
+      color: var(--ink-muted);
+      margin-top: 5px;
+    }
+
+    .security-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--teal-soft);
+      color: var(--teal-ink);
+      font-size: 12px;
+      margin-bottom: 14px;
+    }
+
+    .proxy-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      padding: 8px 12px;
+      border-radius: 9px;
+      background: var(--surface-subtle);
+      color: var(--ink-secondary);
+      margin-bottom: 14px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .status-dot.ok {
+      background: #10B981;
+    }
+
+    .status-dot.warn {
+      background: var(--amber);
+    }
+
+    .mode-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .mode-option {
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      background: var(--surface);
+      transition: all 0.14s ease;
+    }
+
+    .mode-option.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .mode-option-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .mode-option-desc {
+      font-size: 11px;
+      color: var(--ink-secondary);
+      margin-top: 2px;
+    }
+
+    .progress-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+    }
+
+    .progress-box.show {
+      display: block;
+    }
+
+    .progress-bar-bg {
+      height: 7px;
+      background: var(--progress-track);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .sync-error {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 12px;
+      word-break: break-word;
+    }
+
+    .sync-error.show {
+      display: block;
+    }
+
+    details.advanced {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    details.advanced summary {
+      cursor: pointer;
+      user-select: none;
+      margin-bottom: 8px;
+    }
+
+    .ignored-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .ignored-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--tooltip-bg);
+      color: var(--tooltip-ink);
+      border: 1px solid var(--tooltip-border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast button {
+      border: none;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .footer-note {
+      text-align: center;
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    @media (max-width: 820px) {
+
+      .kpi-grid,
+      .kpi-grid.has-category {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .kpi-grid.has-category .kpi-card-category {
+        grid-column: 1 / -1;
+      }
+
+      .kpi-cat-list {
+        grid-template-columns: 1fr;
+      }
+
+      .book-row {
+        grid-template-columns: 26px 38px minmax(0, 1fr) auto;
+      }
+
+      .book-bar-cell {
+        grid-column: 3 / 5;
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .book-progress-track {
+        max-width: 160px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .page-shell {
+        padding: 16px 14px 48px;
+      }
+
+      .kpi-grid,
+      .kpi-grid.has-category {
+        grid-template-columns: 1fr;
+      }
+
+      .kpi-grid.has-category .kpi-card-category {
+        grid-column: auto;
+      }
+
+      .chart-card,
+      .ranking-card {
+        padding: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title" id="appTitle">微信读书年度看板</h1>
+          <div class="brand-sub" id="syncMeta">尚未同步数据</div>
+        </div>
+        <div class="year-selector" id="yearSelectorWrap" style="display:none;">
+          <select id="yearSelect" aria-label="选择年份"></select>
+        </div>
+        <span class="readonly-year-badge" id="readonlyBadge" style="display:none;"></span>
+      </div>
+
+      <div class="topbar-right">
+        <div class="actions-group" id="toolbarActions">
+          <button class="btn btn-primary" id="btnOpenSync">同步数据</button>
+          <button class="btn" id="btnOpenManual">+ 手动添加</button>
+          <button class="btn" id="btnExportHtml" disabled>导出本年 HTML</button>
+          <button class="btn btn-ghost" id="btnOpenIgnored" style="display:none;">已忽略</button>
+          <button class="btn btn-ghost" id="btnOpenBackup" title="备份与恢复">备份</button>
+        </div>
+        <button type="button" class="btn btn-theme" id="btnThemeToggle" aria-label="切换主题（当前：跟随系统）" title="切换外观：跟随系统 / 浅色 / 深色">
+          <span id="themeToggleIcon" aria-hidden="true"></span>
+          <span id="themeToggleLabel">跟随系统</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="banner" id="upgradeBanner" role="alert">
+      <div id="upgradeBannerText"></div>
+      <button class="btn btn-ghost" id="btnDismissUpgrade" style="padding:2px 8px;">知道了</button>
+    </div>
+
+    <main id="mainContent"></main>
+
+    <footer class="footer-note" id="footerNote">
+      数据仅保存在当前浏览器本地 · 同步密钥用完即清，绝不存储或写入导出文件
+    </footer>
+  </div>
+
+  <!-- Sync Modal -->
+  <div class="modal-backdrop" id="modalSync" role="dialog" aria-modal="true" aria-labelledby="syncModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="syncModalTitle">同步微信读书数据</h3>
+        <button class="btn btn-ghost" data-close-modal="modalSync" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="proxy-status" id="proxyStatusBox">
+          <span class="status-dot" id="proxyStatusDot"></span>
+          <span id="proxyStatusText">正在检测本地代理服务…</span>
+        </div>
+
+        <div class="security-note">
+          <span>🔒</span>
+          <span>密钥仅在本次同步时通过内存请求头发送，同步完成或中止后立即清空输入框和内存变量，绝不写入本地缓存或导出文件。</span>
+        </div>
+
+        <div class="mode-switch" id="syncModeSwitch">
+          <button type="button" class="mode-option" data-sync-mode="incremental" id="modeBtnIncremental">
+            <div class="mode-option-title">增量同步（推荐）</div>
+            <div class="mode-option-desc" id="modeDescIncremental">仅刷新上次同步以来的年月，保留历史缓存</div>
+          </button>
+          <button type="button" class="mode-option" data-sync-mode="full" id="modeBtnFull">
+            <div class="mode-option-title">全量同步</div>
+            <div class="mode-option-desc">拉取全部历史年份与月份，保留忽略与补录</div>
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="apiKeyInput">微信读书 API Key（WEREAD_API_KEY）</label>
+          <input type="password" id="apiKeyInput" autocomplete="off" spellcheck="false"
+            placeholder="格式如 wrk-xxxxxxxx" />
+        </div>
+
+        <details class="advanced">
+          <summary>高级设置（接口地址）</summary>
+          <div class="field" style="margin-bottom:0;">
+            <label for="endpointInput" style="font-size:12px;">请求地址</label>
+            <input type="text" id="endpointInput" value="/api/weread" />
+            <div class="field-help">通过 <code>python3 serve.py</code> 打开时使用默认 <code>/api/weread</code> 即可绕开浏览器跨域限制。</div>
+          </div>
+        </details>
+
+        <div class="progress-box" id="syncProgressBox">
+          <div style="display:flex;justify-content:space-between;font-size:12px;">
+            <span id="syncProgressLabel">准备同步…</span>
+            <span class="tabular" id="syncProgressPct">0%</span>
+          </div>
+          <div class="progress-bar-bg">
+            <div class="progress-bar-fill" id="syncProgressFill"></div>
+          </div>
+        </div>
+
+        <div class="sync-error" id="syncErrorBox"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modalSync" id="btnCancelSync">取消</button>
+        <button class="btn btn-primary" id="btnStartSync">开始同步</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Manual Add Modal -->
+  <div class="modal-backdrop" id="modalManual" role="dialog" aria-modal="true" aria-labelledby="manualModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="manualModalTitle">手动添加阅读数据</h3>
+        <button class="btn btn-ghost" data-close-modal="modalManual" aria-label="关闭">✕</button>
+      </div>
+      <form id="manualForm">
+        <div class="modal-body">
+          <div class="field-row">
+            <div class="field">
+              <label for="manualYear">年份</label>
+              <input type="number" id="manualYear" min="2010" max="2100" required />
+            </div>
+            <div class="field">
+              <label for="manualMonth">月份</label>
+              <select id="manualMonth" required>
+                <option value="1">1 月</option>
+                <option value="2">2 月</option>
+                <option value="3">3 月</option>
+                <option value="4">4 月</option>
+                <option value="5">5 月</option>
+                <option value="6">6 月</option>
+                <option value="7">7 月</option>
+                <option value="8">8 月</option>
+                <option value="9">9 月</option>
+                <option value="10">10 月</option>
+                <option value="11">11 月</option>
+                <option value="12">12 月</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="manualTitle">书名</label>
+            <input type="text" id="manualTitle" list="shelfTitleSuggestions" placeholder="输入书名（支持联想书架书籍）" required />
+            <datalist id="shelfTitleSuggestions"></datalist>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="manualAuthor">作者（选填）</label>
+              <input type="text" id="manualAuthor" placeholder="作者名" />
+            </div>
+            <div class="field">
+              <label for="manualCategory">分类（选填）</label>
+              <input type="text" id="manualCategory" placeholder="如 文学 / 历史 / 技术" />
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="manualHours">阅读时长（小时）</label>
+              <input type="number" id="manualHours" min="0" max="999" value="1" required />
+            </div>
+            <div class="field">
+              <label for="manualMinutes">阅读时长（分钟）</label>
+              <input type="number" id="manualMinutes" min="0" max="59" value="0" required />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="manualDeepLink">书籍链接（选填）</label>
+            <input type="text" id="manualDeepLink" placeholder="如微信读书或豆瓣链接（https://...）" />
+          </div>
+
+          <label style="display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+            <input type="checkbox" id="manualFinished" />
+            <span>标记为已读完</span>
+          </label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn" data-close-modal="modalManual">取消</button>
+          <button type="submit" class="btn btn-primary">添加到看板</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ignored Books Modal -->
+  <div class="modal-backdrop" id="modalIgnored" role="dialog" aria-modal="true" aria-labelledby="ignoredModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="ignoredModalTitle">已忽略的书籍</h3>
+        <button class="btn btn-ghost" data-close-modal="modalIgnored" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 12px;font-size:12px;color:var(--ink-secondary);">
+          已忽略的书籍不会计入对应年/月的阅读排行与总时长，也不会出现在导出的单年 HTML 中。点击「恢复」可随时还原。
+        </p>
+        <div class="ignored-list" id="ignoredList"></div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modalIgnored">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal-backdrop" id="modalBackup" role="dialog" aria-modal="true" aria-labelledby="backupModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="backupModalTitle">本地数据备份与管理</h3>
+        <button class="btn btn-ghost" data-close-modal="modalBackup" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 14px;font-size:13px;color:var(--ink-secondary);">
+          备份文件仅包含阅读统计、忽略列表与手动补录记录，绝不包含任何 API 密钥。
+        </p>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <button class="btn" id="btnExportJson">导出 JSON 备份文件</button>
+          <button class="btn" id="btnImportJson">导入 JSON 备份文件</button>
+          <input type="file" id="importJsonFile" accept="application/json,.json" style="display:none;" />
+          <button class="btn" id="btnLoadDemoFromBackup">加载示例数据体验</button>
+          <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+          <button class="btn" id="btnClearAllData" style="color:var(--danger);border-color:var(--danger-border);">清空浏览器本地数据</button>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn" data-close-modal="modalBackup">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="toastAction" style="display:none;"></button>
+  </div>
+
+  <!-- Optional embedded readonly snapshot for exported single-year HTML -->
+  <script id="weread-snapshot" type="application/json"></script>
+
+  <!-- Core pure engine (also unit-tested directly) -->
+  <script id="weread-core-script">
+    (function (global) {
+      const SKILL_VERSION = "1.0.4";
+      const STORAGE_KEY = "weread_kanban_v1";
+      const THEME_STORAGE_KEY = "weread_kanban_theme";
+      const CST_OFFSET_SECONDS = 8 * 3600;
+
+      function normalizeThemeMode(value) {
+        if (value === "light" || value === "dark" || value === "system") {
+          return value;
+        }
+        return "system";
+      }
+
+      function nextThemeMode(current) {
+        const mode = normalizeThemeMode(current);
+        if (mode === "system") return "light";
+        if (mode === "light") return "dark";
+        return "system";
+      }
+
+      function formatDuration(seconds) {
+        const s = Math.max(0, Math.round(Number(seconds) || 0));
+        const totalMinutes = Math.floor(s / 60);
+        if (totalMinutes <= 0) {
+          return s > 0 ? "不足1分钟" : "0分钟";
+        }
+        const hours = Math.floor(totalMinutes / 60);
+        const mins = totalMinutes % 60;
+        if (hours === 0) return `${mins}分钟`;
+        if (mins === 0) return `${hours}小时`;
+        return `${hours}小时${mins}分钟`;
+      }
+
+      function formatShortHours(seconds) {
+        const s = Math.max(0, Number(seconds) || 0);
+        if (s === 0) return "";
+        const h = s / 3600;
+        if (h >= 10) return `${Math.round(h)}h`;
+        if (h >= 1) return `${h.toFixed(1).replace(/\.0$/, "")}h`;
+        const m = Math.max(1, Math.round(s / 60));
+        return `${m}m`;
+      }
+
+      function cstPartsFromUnix(unixSeconds) {
+        const d = new Date((Number(unixSeconds) + CST_OFFSET_SECONDS) * 1000);
+        return {
+          year: d.getUTCFullYear(),
+          month: d.getUTCMonth() + 1,
+          day: d.getUTCDate(),
+        };
+      }
+
+      function cstPartsFromDate(dateObj) {
+        const d = dateObj instanceof Date ? dateObj : new Date(dateObj);
+        return cstPartsFromUnix(Math.floor(d.getTime() / 1000));
+      }
+
+      function getYearMidTimestamp(year) {
+        return Math.floor(Date.UTC(Number(year), 0, 15, 4, 0, 0) / 1000);
+      }
+
+      function getMonthMidTimestamp(year, month) {
+        return Math.floor(Date.UTC(Number(year), Number(month) - 1, 15, 4, 0, 0) / 1000);
+      }
+
+      function extractActiveYears(overall, nowDate) {
+        const now = cstPartsFromDate(nowDate || new Date());
+        const yearSet = new Set([now.year]);
+        const rt = overall && overall.readTimes;
+        if (rt && typeof rt === "object") {
+          for (const [tsStr, val] of Object.entries(rt)) {
+            if (Number(val) > 0) {
+              const { year } = cstPartsFromUnix(Number(tsStr));
+              if (year >= 2010 && year <= now.year + 1) {
+                yearSet.add(year);
+              }
+            }
+          }
+        }
+        return Array.from(yearSet).sort((a, b) => a - b);
+      }
+
+      function extractActiveMonths(annual, year, nowDate) {
+        const now = cstPartsFromDate(nowDate || new Date());
+        const monthSet = new Set();
+        const rt = annual && annual.readTimes;
+        if (rt && typeof rt === "object") {
+          for (const [tsStr, val] of Object.entries(rt)) {
+            if (Number(val) > 0) {
+              const parts = cstPartsFromUnix(Number(tsStr));
+              if (parts.year === Number(year)) {
+                monthSet.add(parts.month);
+              }
+            }
+          }
+        }
+        if (Number(year) === now.year) {
+          monthSet.add(now.month);
+        }
+        return Array.from(monthSet).sort((a, b) => a - b);
+      }
+
+      function planYearSyncTargets(overall, existingYears, syncedAt, mode, nowDate) {
+        const allYears = extractActiveYears(overall, nowDate);
+        const existing = existingYears || {};
+        const hasCache = Object.keys(existing).length > 0 && Boolean(syncedAt);
+
+        if (mode === "full" || !hasCache) {
+          return {
+            effectiveMode: "full",
+            yearsToFetch: allYears,
+            lastSyncYM: null,
+          };
+        }
+
+        const lastSync = cstPartsFromDate(new Date(syncedAt));
+        const yearsToFetch = allYears.filter((y) => {
+          const yKey = String(y);
+          return y >= lastSync.year || !existing[yKey] || !existing[yKey].annual;
+        });
+
+        return {
+          effectiveMode: "incremental",
+          yearsToFetch,
+          lastSyncYM: { year: lastSync.year, month: lastSync.month },
+        };
+      }
+
+      function planMonthSyncTargets(year, annual, existingYearData, effectiveMode, lastSyncYM, nowDate) {
+        const activeMonths = extractActiveMonths(annual, year, nowDate);
+        if (effectiveMode === "full" || !lastSyncYM) {
+          return activeMonths;
+        }
+        const cachedMonths = (existingYearData && existingYearData.months) || {};
+        return activeMonths.filter((m) => {
+          const isSinceLastSync =
+            Number(year) > lastSyncYM.year ||
+            (Number(year) === lastSyncYM.year && Number(m) >= lastSyncYM.month);
+          const isMissing = !cachedMonths[String(m)];
+          return isSinceLastSync || isMissing;
+        });
+      }
+
+      function sanitizeBookLink(url) {
+        if (typeof url !== "string") return "";
+        const trimmed = url.trim();
+        if (!trimmed) return "";
+        if (!/^(https?:\/\/|weread:\/\/)/i.test(trimmed)) {
+          return "";
+        }
+        try {
+          const parsed = new URL(trimmed);
+          if (parsed.hostname === "weread.qq.com" && parsed.pathname === "/book-detail") {
+            const v = parsed.searchParams.get("v");
+            if (v && /^[a-zA-Z0-9_-]+$/.test(v)) {
+              return `https://weread.qq.com/web/reader/${v}`;
+            }
+          }
+        } catch (_) { }
+        return trimmed;
+      }
+
+      function buildBookLinkMap(raw) {
+        const map = {};
+        if (!raw || typeof raw !== "object") return map;
+        if (raw.bookLinks && typeof raw.bookLinks === "object") {
+          for (const [id, link] of Object.entries(raw.bookLinks)) {
+            const safe = sanitizeBookLink(link);
+            if (safe) map[String(id)] = safe;
+          }
+        }
+        if (Array.isArray(raw.shelfHints)) {
+          for (const h of raw.shelfHints) {
+            if (h && h.bookId && h.deepLink) {
+              const safe = sanitizeBookLink(h.deepLink);
+              if (safe && !map[String(h.bookId)]) {
+                map[String(h.bookId)] = safe;
+              }
+            }
+          }
+        }
+        return map;
+      }
+
+      function normalizeLongestItem(item, bookLinkMap) {
+        if (!item) return null;
+        if (item.book) {
+          const b = item.book;
+          const id = String(b.bookId || b.title || "");
+          const deepLink = sanitizeBookLink(
+            b.readerLink || b.deepLink || item.readerLink || item.deepLink || (bookLinkMap && bookLinkMap[id]) || ""
+          );
+          return {
+            key: `book:${id}`,
+            id,
+            type: "book",
+            title: b.title || "未命名书籍",
+            author: b.author || "",
+            cover: b.cover || "",
+            deepLink,
+            readTime: Math.max(0, Number(item.readTime) || 0),
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            isManual: false,
+          };
+        }
+        if (item.albumInfo) {
+          const a = item.albumInfo;
+          const id = String(a.albumId || a.name || "");
+          const deepLink = sanitizeBookLink(a.deepLink || item.deepLink || "");
+          return {
+            key: `album:${id}`,
+            id,
+            type: "album",
+            title: a.name || "未命名有声书",
+            author: a.authorName || "",
+            cover: a.cover || "",
+            deepLink,
+            readTime: Math.max(0, Number(item.readTime) || 0),
+            tags: Array.isArray(item.tags) ? item.tags : [],
+            isManual: false,
+          };
+        }
+        return null;
+      }
+
+      function groupManualEntries(entries) {
+        const map = new Map();
+        for (const e of entries) {
+          const title = String(e.title || "").trim() || "未命名书籍";
+          const author = String(e.author || "").trim();
+          const groupKey = `manual-book:${title.toLowerCase()}||${author.toLowerCase()}`;
+          const safeLink = sanitizeBookLink(e.deepLink || "");
+          if (!map.has(groupKey)) {
+            map.set(groupKey, {
+              key: `manual:${e.id}`,
+              id: e.id,
+              entryIds: [e.id],
+              type: "manual",
+              title,
+              author,
+              category: e.category || "",
+              cover: "",
+              deepLink: safeLink,
+              readTime: Math.max(0, Number(e.durationSeconds) || 0),
+              tags: e.finished ? ["已读完"] : [],
+              isManual: true,
+            });
+          } else {
+            const existing = map.get(groupKey);
+            existing.readTime += Math.max(0, Number(e.durationSeconds) || 0);
+            existing.entryIds.push(e.id);
+            if (!existing.deepLink && safeLink) {
+              existing.deepLink = safeLink;
+            }
+            if (e.finished && !existing.tags.includes("已读完")) {
+              existing.tags.push("已读完");
+            }
+          }
+        }
+        return Array.from(map.values());
+      }
+
+      function getAvailableYears(state) {
+        if (state && state.readonlySnapshot) {
+          return [Number(state.readonlySnapshot.year)];
+        }
+        const set = new Set();
+        const yearsObj = (state && state.raw && state.raw.years) || {};
+        for (const y of Object.keys(yearsObj)) {
+          const n = Number(y);
+          if (!Number.isNaN(n)) set.add(n);
+        }
+        for (const entry of (state && state.manualEntries) || []) {
+          const n = Number(entry.year);
+          if (!Number.isNaN(n)) set.add(n);
+        }
+        return Array.from(set).sort((a, b) => b - a);
+      }
+
+      function elapsedDaysInYear(year, nowDate) {
+        const now = cstPartsFromDate(nowDate || new Date());
+        const y = Number(year);
+        const isLeap = (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+        const totalDays = isLeap ? 366 : 365;
+        if (y < now.year) return totalDays;
+        if (y > now.year) return 1;
+        const start = Date.UTC(y, 0, 1);
+        const current = Date.UTC(now.year, now.month - 1, now.day);
+        return Math.max(1, Math.floor((current - start) / 86400000) + 1);
+      }
+
+      function makeMonthIgnoreKey(year, month, bookKey) {
+        return `month:${Number(year)}-${Number(month)}|${bookKey}`;
+      }
+
+      function makeYearIgnoreKey(year, bookKey) {
+        return `year:${Number(year)}|${bookKey}`;
+      }
+
+      function isBookIgnoredInYear(ignoredBooks, year, bookKey) {
+        if (!ignoredBooks) return false;
+        return Boolean(ignoredBooks[bookKey] || ignoredBooks[makeYearIgnoreKey(year, bookKey)]);
+      }
+
+      function isBookIgnoredInMonth(ignoredBooks, year, month, bookKey) {
+        if (!ignoredBooks) return false;
+        return Boolean(
+          ignoredBooks[bookKey] ||
+          ignoredBooks[makeYearIgnoreKey(year, bookKey)] ||
+          ignoredBooks[makeMonthIgnoreKey(year, month, bookKey)]
+        );
+      }
+
+      function computeYearView(state, year, nowDate) {
+        if (state && state.readonlySnapshot && Number(state.readonlySnapshot.year) === Number(year)) {
+          return state.readonlySnapshot.view;
+        }
+
+        const yearNum = Number(year);
+        const yearKey = String(yearNum);
+        const yearRaw = (state && state.raw && state.raw.years && state.raw.years[yearKey]) || {
+          annual: null,
+          months: {},
+        };
+        const annual = yearRaw.annual || null;
+        const rawMonths = yearRaw.months || {};
+        const ignoredBooks = (state && state.ignoredBooks) || {};
+        const bookLinkMap = buildBookLinkMap(state && state.raw);
+        const manualForYear = ((state && state.manualEntries) || []).filter(
+          (e) =>
+            Number(e.year) === yearNum &&
+            !isBookIgnoredInMonth(ignoredBooks, yearNum, e.month, `manual:${e.id}`)
+        );
+
+        // Parse annual monthly buckets as fallback
+        const annualMonthBuckets = {};
+        if (annual && annual.readTimes && typeof annual.readTimes === "object") {
+          for (const [tsStr, val] of Object.entries(annual.readTimes)) {
+            const parts = cstPartsFromUnix(Number(tsStr));
+            if (parts.year === yearNum) {
+              annualMonthBuckets[parts.month] = (annualMonthBuckets[parts.month] || 0) + (Number(val) || 0);
+            }
+          }
+        }
+
+        const months = [];
+        const monthRankings = {};
+        const monthlyKeptSyncedByMonth = [];
+        // Track per-book deductions coming purely from monthly-scoped ignores (not whole-year ignored)
+        const monthOnlyDeductedByBook = {};
+        let monthOnlyIgnoreRecordCount = 0;
+        let totalMonthlyDeducted = 0;
+        let totalMonthlyIgnoredEntries = 0;
+
+        for (let m = 1; m <= 12; m++) {
+          const mRaw = rawMonths[String(m)] || null;
+          const baseSeconds =
+            mRaw && typeof mRaw.totalReadTime === "number"
+              ? mRaw.totalReadTime
+              : annualMonthBuckets[m] || 0;
+
+          const normalized = ((mRaw && mRaw.readLongest) || [])
+            .map((item) => normalizeLongestItem(item, bookLinkMap))
+            .filter(Boolean);
+
+          let deducted = 0;
+          const keptSynced = [];
+          for (const item of normalized) {
+            const ignoredWholeYear = isBookIgnoredInYear(ignoredBooks, yearNum, item.key);
+            const ignoredThisMonthOnly =
+              !ignoredWholeYear && Boolean(ignoredBooks[makeMonthIgnoreKey(yearNum, m, item.key)]);
+
+            if (ignoredWholeYear || ignoredThisMonthOnly) {
+              deducted += item.readTime;
+              totalMonthlyIgnoredEntries += 1;
+              if (ignoredThisMonthOnly) {
+                monthOnlyDeductedByBook[item.key] = (monthOnlyDeductedByBook[item.key] || 0) + item.readTime;
+                monthOnlyIgnoreRecordCount += 1;
+              }
+            } else {
+              keptSynced.push(item);
+            }
+          }
+          totalMonthlyDeducted += deducted;
+          monthlyKeptSyncedByMonth.push(keptSynced);
+
+          const manualForMonth = manualForYear.filter((e) => Number(e.month) === m);
+          const added = manualForMonth.reduce((sum, e) => sum + (Number(e.durationSeconds) || 0), 0);
+          const groupedManual = groupManualEntries(manualForMonth);
+
+          const totalSeconds = Math.max(0, baseSeconds - deducted + added);
+          const ranking = [...keptSynced, ...groupedManual].sort((a, b) => b.readTime - a.readTime);
+
+          months.push({
+            month: m,
+            baseSeconds,
+            deductedSeconds: deducted,
+            addedSeconds: added,
+            totalSeconds,
+            bookCount: ranking.length,
+            readDays: mRaw && typeof mRaw.readDays === "number" ? mRaw.readDays : null,
+          });
+          monthRankings[String(m)] = ranking;
+        }
+
+        const annualNormalized = ((annual && annual.readLongest) || [])
+          .map((item) => normalizeLongestItem(item, bookLinkMap))
+          .filter(Boolean);
+
+        let annualDeducted = 0;
+        let ignoredInAnnualCount = 0;
+        let annualKeptSynced = [];
+        let annualRankingFromMonths = false;
+
+        if (annualNormalized.length > 0) {
+          const accountedMonthOnlyKeys = new Set();
+          for (const item of annualNormalized) {
+            if (isBookIgnoredInYear(ignoredBooks, yearNum, item.key)) {
+              annualDeducted += item.readTime;
+              ignoredInAnnualCount += 1;
+              continue;
+            }
+            const monthOnlyDeduct = monthOnlyDeductedByBook[item.key] || 0;
+            if (monthOnlyDeduct > 0) {
+              accountedMonthOnlyKeys.add(item.key);
+              const applied = Math.min(item.readTime, monthOnlyDeduct);
+              annualDeducted += applied;
+              const remaining = item.readTime - applied;
+              if (remaining > 0) {
+                annualKeptSynced.push(Object.assign({}, item, { readTime: remaining }));
+              }
+            } else {
+              annualKeptSynced.push(item);
+            }
+          }
+          // Also deduct month-only ignored books that weren't in annual top-10 readLongest
+          for (const [bKey, sec] of Object.entries(monthOnlyDeductedByBook)) {
+            if (!accountedMonthOnlyKeys.has(bKey)) {
+              annualDeducted += sec;
+            }
+          }
+          ignoredInAnnualCount += monthOnlyIgnoreRecordCount;
+        } else {
+          // Fallback when annual.readLongest is absent (e.g. legacy 2023 annual response):
+          // aggregate non-ignored synced books across all 12 months
+          const aggMap = new Map();
+          for (const keptList of monthlyKeptSyncedByMonth) {
+            for (const item of keptList) {
+              if (!aggMap.has(item.key)) {
+                aggMap.set(item.key, Object.assign({}, item, { tags: [...(item.tags || [])] }));
+              } else {
+                const prev = aggMap.get(item.key);
+                prev.readTime += item.readTime;
+                if (!prev.cover && item.cover) prev.cover = item.cover;
+                if (!prev.deepLink && item.deepLink) prev.deepLink = item.deepLink;
+                for (const t of item.tags || []) {
+                  if (!prev.tags.includes(t)) prev.tags.push(t);
+                }
+              }
+            }
+          }
+          annualKeptSynced = Array.from(aggMap.values())
+            .sort((a, b) => b.readTime - a.readTime)
+            .slice(0, 10);
+          annualRankingFromMonths = annualKeptSynced.length > 0;
+          annualDeducted = totalMonthlyDeducted;
+          ignoredInAnnualCount = totalMonthlyIgnoredEntries;
+        }
+
+        const annualManualAdded = manualForYear.reduce(
+          (sum, e) => sum + (Number(e.durationSeconds) || 0),
+          0
+        );
+        const annualGroupedManual = groupManualEntries(manualForYear);
+
+        const baseAnnualSeconds =
+          annual && typeof annual.totalReadTime === "number"
+            ? annual.totalReadTime
+            : months.reduce((sum, x) => sum + x.baseSeconds, 0);
+
+        const totalSeconds = Math.max(0, baseAnnualSeconds - annualDeducted + annualManualAdded);
+        const annualRanking = [...annualKeptSynced, ...annualGroupedManual].sort(
+          (a, b) => b.readTime - a.readTime
+        );
+
+        const hasAdjustment = annualDeducted > 0 || annualManualAdded > 0;
+        const daysElapsed = elapsedDaysInYear(yearNum, nowDate);
+        const dayAverageSeconds =
+          !hasAdjustment && annual && typeof annual.dayAverageReadTime === "number"
+            ? annual.dayAverageReadTime
+            : Math.round(totalSeconds / daysElapsed);
+
+        const readDays = annual && typeof annual.readDays === "number" ? annual.readDays : 0;
+
+        return {
+          year: yearNum,
+          summary: {
+            totalSeconds,
+            baseSeconds: baseAnnualSeconds,
+            readDays,
+            dayAverageSeconds,
+            compare: annual && typeof annual.compare === "number" ? annual.compare : null,
+            readStat: (annual && Array.isArray(annual.readStat) ? annual.readStat : []).map((s) => ({
+              stat: s.stat,
+              counts: s.counts,
+            })),
+            activeMonthsCount: months.filter((m) => m.totalSeconds > 0).length,
+          },
+          adjustments: {
+            ignoredInAnnualCount,
+            deductedSeconds: annualDeducted,
+            manualEntryCount: manualForYear.length,
+            addedSeconds: annualManualAdded,
+          },
+          months,
+          annualRanking,
+          annualRankingFromMonths,
+          monthRankings,
+          preferences: {
+            categoryWord: (annual && annual.preferCategoryWord) || "",
+            categories: ((annual && annual.preferCategory) || [])
+              .filter((c) => c && c.categoryTitle && Number(c.readingTime) > 0)
+              .slice(0, 8)
+              .map((c) => ({
+                title: c.categoryTitle,
+                readingTime: Number(c.readingTime) || 0,
+                readingCount: Number(c.readingCount) || 0,
+                val: Number(c.val) || 0,
+              })),
+            timeWord: (annual && annual.preferTimeWord) || "",
+            timeDistribution: Array.isArray(annual && annual.preferTime)
+              ? annual.preferTime.slice(0, 24).map((v) => Number(v) || 0)
+              : [],
+          },
+        };
+      }
+
+      function computeYearlySeries(state, nowDate) {
+        const years = getAvailableYears(state).slice().sort((a, b) => a - b);
+        const series = years.map((y) => {
+          const v = computeYearView(state, y, nowDate);
+          return {
+            year: y,
+            totalSeconds: v.summary.totalSeconds,
+            readDays: v.summary.readDays,
+            bookCount: v.annualRanking.length,
+            activeMonthsCount: v.summary.activeMonthsCount,
+          };
+        });
+        const totalSeconds = series.reduce((sum, item) => sum + item.totalSeconds, 0);
+        return { totalSeconds, years: series };
+      }
+
+      function buildExportSnapshot(state, year, nowDate) {
+        const view = computeYearView(state, year, nowDate);
+        return {
+          version: 1,
+          readonly: true,
+          year: Number(year),
+          exportedAt: (nowDate || new Date()).toISOString(),
+          view,
+        };
+      }
+
+      function safeJsonForHtmlScript(obj) {
+        return JSON.stringify(obj)
+          .replace(/</g, "\\u003c")
+          .replace(/>/g, "\\u003e")
+          .replace(/&/g, "\\u0026")
+          .replace(/\u2028/g, "\\u2028")
+          .replace(/\u2029/g, "\\u2029");
+      }
+
+      function buildExportHtml(sourceHtml, snapshot) {
+        const cleanedSource = sourceHtml.replace(
+          /<html([^>]*)>/i,
+          (_, attrs) => `<html${attrs.replace(/\s+data-theme=(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, "")}>`
+        );
+        const safeJson = safeJsonForHtmlScript(snapshot);
+        const tagPattern = /<script id="weread-snapshot" type="application\/json">[\s\S]*?<\/script>/;
+        const replacement = `<script id="weread-snapshot" type="application/json">${safeJson}<\/script>`;
+        if (tagPattern.test(cleanedSource)) {
+          return cleanedSource.replace(tagPattern, () => replacement);
+        }
+        return cleanedSource.replace("</body>", () => `${replacement}\n</body>`);
+      }
+
+      function createDemoState() {
+        const ts = (y, m) => Math.floor(Date.UTC(y, m - 1, 1, 0, 0, 0) / 1000);
+        const b1 = { bookId: "demo-1", title: "三体全集", author: "刘慈欣", cover: "" };
+        const b2 = { bookId: "demo-2", title: "置身事内：中国政府与经济发展", author: "兰小欢", cover: "" };
+        const b3 = { bookId: "demo-3", title: "人类简史", author: "尤瓦尔·赫拉利", cover: "" };
+        const b4 = { bookId: "demo-4", title: "长安的荔枝", author: "马伯庸", cover: "" };
+        const b5 = { bookId: "demo-5", title: "设计心理学", author: "唐纳德·诺曼", cover: "" };
+        const a1 = { albumId: "demo-a1", name: "明朝那些事儿（有声版）", authorName: "当年明月", cover: "" };
+
+        const monthlyTotals2026 = [32400, 27000, 46800, 39600, 58200, 41400, 34200, 52200, 45000, 37800, 49200, 28800];
+        const annualReadTimes2026 = {};
+        const months2026 = {};
+        monthlyTotals2026.forEach((sec, idx) => {
+          const m = idx + 1;
+          annualReadTimes2026[String(ts(2026, m))] = sec;
+          months2026[String(m)] = {
+            baseTime: ts(2026, m),
+            totalReadTime: sec,
+            readDays: Math.min(28, 12 + (idx % 10)),
+            readLongest: [
+              { book: idx % 2 === 0 ? b1 : b2, readTime: Math.round(sec * 0.42), tags: idx === 4 ? ["单日阅读最久"] : [] },
+              { book: idx % 3 === 0 ? b3 : b4, readTime: Math.round(sec * 0.28), tags: idx === 2 ? ["笔记最多"] : [] },
+              { albumInfo: a1, readTime: Math.round(sec * 0.18), tags: [] },
+              { book: b5, readTime: Math.round(sec * 0.12), tags: [] },
+            ],
+          };
+        });
+
+        const total2026 = monthlyTotals2026.reduce((a, b) => a + b, 0);
+        return {
+          version: 1,
+          syncedAt: new Date().toISOString(),
+          isDemo: true,
+          raw: {
+            overall: {
+              readTimes: {
+                [String(ts(2025, 1))]: 312000,
+                [String(ts(2026, 1))]: total2026,
+              },
+            },
+            years: {
+              "2026": {
+                annual: {
+                  baseTime: ts(2026, 1),
+                  totalReadTime: total2026,
+                  readDays: 238,
+                  dayAverageReadTime: Math.round(total2026 / 351),
+                  compare: 0.18,
+                  readTimes: annualReadTimes2026,
+                  readStat: [
+                    { stat: "读过", counts: "26本" },
+                    { stat: "读完", counts: "14本" },
+                    { stat: "笔记", counts: "184条" },
+                  ],
+                  readLongest: [
+                    { book: b1, readTime: 128400, tags: ["单日阅读最久"] },
+                    { book: b2, readTime: 96600, tags: ["笔记最多"] },
+                    { book: b3, readTime: 74400, tags: [] },
+                    { book: b4, readTime: 61800, tags: [] },
+                    { albumInfo: a1, readTime: 53400, tags: [] },
+                    { book: b5, readTime: 41200, tags: [] },
+                  ],
+                  preferCategoryWord: "偏好阅读科幻与社科",
+                  preferCategory: [
+                    { categoryTitle: "科幻小说", readingTime: 128400, readingCount: 5, val: 1 },
+                    { categoryTitle: "经济理财", readingTime: 96600, readingCount: 4, val: 0.75 },
+                    { categoryTitle: "历史社科", readingTime: 84000, readingCount: 6, val: 0.65 },
+                    { categoryTitle: "设计产品", readingTime: 41200, readingCount: 3, val: 0.32 },
+                  ],
+                  preferTimeWord: "偏好夜间阅读",
+                  preferTime: [
+                    600, 1800, 3200, 4100, 2900, 2200, 3600, 4800,
+                    3100, 2700, 3900, 5200, 7400, 9800, 14600, 19800,
+                    22400, 15200, 6400, 1800, 400, 0, 0, 200,
+                  ],
+                },
+                months: months2026,
+              },
+              "2025": {
+                annual: {
+                  baseTime: ts(2025, 1),
+                  totalReadTime: 312000,
+                  readDays: 186,
+                  dayAverageReadTime: Math.round(312000 / 365),
+                  readTimes: {
+                    [String(ts(2025, 1))]: 21600,
+                    [String(ts(2025, 3))]: 32400,
+                    [String(ts(2025, 6))]: 41400,
+                    [String(ts(2025, 9))]: 38200,
+                    [String(ts(2025, 11))]: 45600,
+                  },
+                  readStat: [
+                    { stat: "读过", counts: "19本" },
+                    { stat: "读完", counts: "9本" },
+                  ],
+                  readLongest: [
+                    { book: b3, readTime: 98400, tags: ["笔记最多"] },
+                    { book: b4, readTime: 65400, tags: [] },
+                    { book: b5, readTime: 51200, tags: [] },
+                  ],
+                },
+                months: {
+                  "1": { totalReadTime: 21600, readDays: 14, readLongest: [{ book: b3, readTime: 16200 }] },
+                  "3": { totalReadTime: 32400, readDays: 19, readLongest: [{ book: b3, readTime: 21000 }, { book: b4, readTime: 11400 }] },
+                  "6": { totalReadTime: 41400, readDays: 22, readLongest: [{ book: b4, readTime: 26400 }, { book: b5, readTime: 15000 }] },
+                  "9": { totalReadTime: 38200, readDays: 20, readLongest: [{ book: b5, readTime: 24200 }, { book: b3, readTime: 14000 }] },
+                  "11": { totalReadTime: 45600, readDays: 24, readLongest: [{ book: b3, readTime: 28800 }, { book: b4, readTime: 16800 }] },
+                },
+              },
+            },
+            shelfHints: [
+              { bookId: "demo-1", title: "三体全集", author: "刘慈欣" },
+              { bookId: "demo-2", title: "置身事内：中国政府与经济发展", author: "兰小欢" },
+              { bookId: "demo-3", title: "人类简史", author: "尤瓦尔·赫拉利" },
+              { bookId: "demo-4", title: "长安的荔枝", author: "马伯庸" },
+              { bookId: "demo-5", title: "设计心理学", author: "唐纳德·诺曼" },
+            ],
+          },
+          ignoredBooks: {},
+          manualEntries: [],
+        };
+      }
+
+      global.WeReadKanbanCore = {
+        SKILL_VERSION,
+        STORAGE_KEY,
+        THEME_STORAGE_KEY,
+        normalizeThemeMode,
+        nextThemeMode,
+        formatDuration,
+        formatShortHours,
+        cstPartsFromUnix,
+        cstPartsFromDate,
+        getYearMidTimestamp,
+        getMonthMidTimestamp,
+        extractActiveYears,
+        extractActiveMonths,
+        planYearSyncTargets,
+        planMonthSyncTargets,
+        sanitizeBookLink,
+        buildBookLinkMap,
+        normalizeLongestItem,
+        groupManualEntries,
+        getAvailableYears,
+        makeMonthIgnoreKey,
+        makeYearIgnoreKey,
+        isBookIgnoredInYear,
+        isBookIgnoredInMonth,
+        computeYearView,
+        computeYearlySeries,
+        buildExportSnapshot,
+        safeJsonForHtmlScript,
+        buildExportHtml,
+        createDemoState,
+      };
+    })(typeof window !== "undefined" ? window : globalThis);
+  </script>
+
+  <!-- UI Controller -->
+  <script>
+    (function () {
+      const Core = window.WeReadKanbanCore;
+
+      const COVER_PALETTES = [
+        ["#1B88EE", "#0E5CAD"],
+        ["#0D9488", "#0F766E"],
+        ["#4F46E5", "#3730A3"],
+        ["#2563EB", "#1D4ED8"],
+        ["#0284C7", "#0369A1"],
+        ["#7C3AED", "#5B21B6"],
+      ];
+
+      let state = {
+        version: 1,
+        syncedAt: null,
+        raw: { overall: null, years: {}, shelfHints: [] },
+        ignoredBooks: {},
+        manualEntries: [],
+        readonlySnapshot: null,
+      };
+
+      let ui = {
+        selectedYear: null,
+        selectedMonth: null, // null = full year, 1..12 = month filter
+        syncMode: "incremental",
+        proxyAvailable: false,
+        syncing: false,
+      };
+
+      let toastTimer = null;
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function coverGradient(title) {
+        let hash = 0;
+        const s = String(title || "书");
+        for (let i = 0; i < s.length; i++) {
+          hash = (hash * 31 + s.charCodeAt(i)) >>> 0;
+        }
+        const [c1, c2] = COVER_PALETTES[hash % COVER_PALETTES.length];
+        return `linear-gradient(145deg, ${c1}, ${c2})`;
+      }
+
+      function formatDateTime(iso) {
+        if (!iso) return "";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "";
+        const pad = (n) => String(n).padStart(2, "0");
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      function showToast(text, actionLabel, onAction) {
+        const toast = document.getElementById("toast");
+        const toastText = document.getElementById("toastText");
+        const toastAction = document.getElementById("toastAction");
+        toastText.textContent = text;
+        if (actionLabel && typeof onAction === "function") {
+          toastAction.textContent = actionLabel;
+          toastAction.style.display = "inline-block";
+          toastAction.onclick = () => {
+            onAction();
+            toast.classList.remove("show");
+          };
+        } else {
+          toastAction.style.display = "none";
+          toastAction.onclick = null;
+        }
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove("open");
+      }
+
+      function loadState() {
+        // Check embedded readonly snapshot first
+        const snapEl = document.getElementById("weread-snapshot");
+        const snapText = snapEl ? snapEl.textContent.trim() : "";
+        if (snapText) {
+          try {
+            const snap = JSON.parse(snapText);
+            if (snap && snap.readonly && snap.view) {
+              state.readonlySnapshot = snap;
+              ui.selectedYear = Number(snap.year);
+              return;
+            }
+          } catch (_) { }
+        }
+
+        try {
+          const raw = localStorage.getItem(Core.STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state = {
+                version: 1,
+                syncedAt: parsed.syncedAt || null,
+                isDemo: Boolean(parsed.isDemo),
+                raw: parsed.raw || { overall: null, years: {}, shelfHints: [] },
+                ignoredBooks: parsed.ignoredBooks || {},
+                manualEntries: Array.isArray(parsed.manualEntries) ? parsed.manualEntries : [],
+                readonlySnapshot: null,
+              };
+            }
+          }
+        } catch (_) { }
+
+        const years = Core.getAvailableYears(state);
+        ui.selectedYear = years.length > 0 ? years[0] : new Date().getFullYear();
+      }
+
+      function saveState() {
+        if (state.readonlySnapshot) return;
+        const toSave = {
+          version: 1,
+          syncedAt: state.syncedAt,
+          isDemo: Boolean(state.isDemo),
+          raw: state.raw,
+          ignoredBooks: state.ignoredBooks,
+          manualEntries: state.manualEntries,
+        };
+        try {
+          localStorage.setItem(Core.STORAGE_KEY, JSON.stringify(toSave));
+        } catch (err) {
+          showToast("浏览器本地存储空间不足，建议先导出 JSON 备份");
+        }
+      }
+
+      function hasData() {
+        if (state.readonlySnapshot) return true;
+        return Core.getAvailableYears(state).length > 0;
+      }
+
+      function renderHeader() {
+        const isReadonly = Boolean(state.readonlySnapshot);
+        const toolbar = document.getElementById("toolbarActions");
+        const yearWrap = document.getElementById("yearSelectorWrap");
+        const yearSelect = document.getElementById("yearSelect");
+        const readonlyBadge = document.getElementById("readonlyBadge");
+        const syncMeta = document.getElementById("syncMeta");
+        const footerNote = document.getElementById("footerNote");
+
+        if (isReadonly) {
+          toolbar.style.display = "none";
+          yearWrap.style.display = "none";
+          readonlyBadge.style.display = "inline-flex";
+          readonlyBadge.textContent = `${state.readonlySnapshot.year} 年度阅读报告`;
+          document.title = `${state.readonlySnapshot.year} 年微信读书年度看板`;
+          syncMeta.textContent = `导出时间：${formatDateTime(state.readonlySnapshot.exportedAt)}`;
+          footerNote.textContent = "由微信读书年度看板导出的独立只读报告 · 点击柱状图可切换各月书籍排行";
+          return;
+        }
+
+        toolbar.style.display = "flex";
+        readonlyBadge.style.display = "none";
+        const years = Core.getAvailableYears(state);
+        const btnExport = document.getElementById("btnExportHtml");
+
+        if (years.length > 0) {
+          if (!years.includes(ui.selectedYear)) {
+            ui.selectedYear = years[0];
+          }
+          yearWrap.style.display = "inline-flex";
+          yearSelect.innerHTML = years
+            .map((y) => `<option value="${y}" ${y === ui.selectedYear ? "selected" : ""}>${y} 年</option>`)
+            .join("");
+          btnExport.disabled = false;
+          btnExport.textContent = `导出 ${ui.selectedYear} 年 HTML`;
+        } else {
+          yearWrap.style.display = "none";
+          btnExport.disabled = true;
+          btnExport.textContent = "导出本年 HTML";
+        }
+
+        if (state.isDemo) {
+          syncMeta.textContent = "当前为示例预览数据 · 点击右上角「同步数据」拉取你的真实记录";
+        } else if (state.syncedAt) {
+          syncMeta.textContent = `上次同步：${formatDateTime(state.syncedAt)}`;
+        } else if (years.length > 0) {
+          syncMeta.textContent = "仅含手动补录数据";
+        } else {
+          syncMeta.textContent = "尚未同步数据";
+        }
+
+        const ignoredCount = Object.keys(state.ignoredBooks || {}).length;
+        const btnIgnored = document.getElementById("btnOpenIgnored");
+        btnIgnored.style.display = ignoredCount > 0 ? "inline-flex" : "none";
+      }
+
+      function renderYearlyChart(yearlySeries) {
+        const items = yearlySeries.years || [];
+        if (items.length === 0) return "";
+        const maxSec = Math.max(3600, ...items.map((y) => y.totalSeconds));
+        const maxHours = Math.ceil(maxSec / 3600);
+        const niceStep =
+          maxHours <= 20 ? 5 : maxHours <= 100 ? 20 : maxHours <= 300 ? 50 : Math.ceil(maxHours / 4 / 20) * 20;
+        const yMaxSec = Math.max(niceStep * 2, Math.ceil(maxHours / niceStep) * niceStep) * 3600;
+
+        const svgW = 960;
+        const svgH = 185;
+        const padLeft = 46;
+        const padRight = 18;
+        const padTop = 26;
+        const padBottom = 30;
+        const plotW = svgW - padLeft - padRight;
+        const plotH = svgH - padTop - padBottom;
+        const colW = plotW / Math.max(1, items.length);
+        const barW = Math.min(64, Math.max(24, colW * 0.45));
+
+        const gridTicks = [0, 0.5, 1];
+        const gridSvg = gridTicks
+          .map((ratio) => {
+            const y = padTop + plotH * (1 - ratio);
+            const hrs = Math.round((yMaxSec * ratio) / 3600);
+            return `
+              <line x1="${padLeft}" y1="${y}" x2="${svgW - padRight}" y2="${y}" stroke="var(--border)" stroke-dasharray="${ratio === 0 ? "" : "3 4"}" />
+              <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-muted)" class="tabular">${hrs}h</text>
+            `;
+          })
+          .join("");
+
+        const barsSvg = items
+          .map((item, i) => {
+            const cx = padLeft + colW * i + colW / 2;
+            const x = cx - barW / 2;
+            const rawH = item.totalSeconds > 0 ? Math.max(6, (item.totalSeconds / yMaxSec) * plotH) : 3;
+            const y = padTop + plotH - rawH;
+            const isSelected = Number(ui.selectedYear) === Number(item.year);
+            const fill = isSelected
+              ? "var(--accent)"
+              : item.totalSeconds > 0
+                ? "var(--bar-idle)"
+                : "var(--bar-empty)";
+            const topLabel = item.totalSeconds > 0 ? Core.formatShortHours(item.totalSeconds) : "0h";
+            return `
+              <g class="bar-group ${isSelected ? "is-selected" : ""}"
+                 data-year="${item.year}"
+                 tabindex="0"
+                 role="button"
+                 aria-pressed="${isSelected}"
+                 aria-label="${item.year}年，阅读${Core.formatDuration(item.totalSeconds)}，${item.bookCount}本排行书籍">
+                <rect x="${padLeft + colW * i + 2}" y="${padTop}" width="${colW - 4}" height="${plotH + padBottom}" fill="transparent" />
+                <rect class="bar-rect ${isSelected ? "is-selected" : ""}"
+                      x="${x}" y="${y}" width="${barW}" height="${rawH}" rx="7" fill="${fill}" />
+                <text class="bar-label-top tabular" x="${cx}" y="${Math.max(14, y - 7)}" text-anchor="middle">${topLabel}</text>
+                <text class="bar-axis-label tabular" x="${cx}" y="${svgH - 8}" text-anchor="middle">${item.year}年</text>
+              </g>
+            `;
+          })
+          .join("");
+
+        return `
+          <svg class="chart-svg chart-svg-yearly" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" id="yearlyChartSvg">
+            ${gridSvg}
+            ${barsSvg}
+          </svg>
+          <div class="chart-tooltip tabular" id="yearlyChartTooltip"></div>
+        `;
+      }
+
+      function renderMonthlyChart(view) {
+        const months = view.months;
+        const maxSec = Math.max(3600, ...months.map((m) => m.totalSeconds));
+        // Round ceiling nicely to hours
+        const maxHours = Math.ceil(maxSec / 3600);
+        const niceStep = maxHours <= 6 ? 2 : maxHours <= 20 ? 5 : maxHours <= 50 ? 10 : Math.ceil(maxHours / 4 / 5) * 5;
+        const yMaxSec = Math.max(niceStep * 2, Math.ceil(maxHours / niceStep) * niceStep) * 3600;
+
+        const svgW = 960;
+        const svgH = 220;
+        const padLeft = 40;
+        const padRight = 14;
+        const padTop = 28;
+        const padBottom = 30;
+        const plotW = svgW - padLeft - padRight;
+        const plotH = svgH - padTop - padBottom;
+        const colW = plotW / 12;
+        const barW = Math.min(44, colW * 0.56);
+
+        // Grid lines (0%, 50%, 100%)
+        const gridTicks = [0, 0.5, 1];
+        const gridSvg = gridTicks
+          .map((ratio) => {
+            const y = padTop + plotH * (1 - ratio);
+            const hrs = Math.round((yMaxSec * ratio) / 3600);
+            return `
+              <line x1="${padLeft}" y1="${y}" x2="${svgW - padRight}" y2="${y}" stroke="var(--border)" stroke-dasharray="${ratio === 0 ? "" : "3 4"}" />
+              <text x="${padLeft - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="var(--ink-muted)" class="tabular">${hrs}h</text>
+            `;
+          })
+          .join("");
+
+        const barsSvg = months
+          .map((m, i) => {
+            const cx = padLeft + colW * i + colW / 2;
+            const x = cx - barW / 2;
+            const rawH = m.totalSeconds > 0 ? Math.max(5, (m.totalSeconds / yMaxSec) * plotH) : 3;
+            const y = padTop + plotH - rawH;
+            const isSelected = ui.selectedMonth === m.month;
+            const fill = isSelected
+              ? "var(--accent)"
+              : m.totalSeconds > 0
+                ? "var(--bar-idle)"
+                : "var(--bar-empty)";
+            const topLabel = m.totalSeconds > 0 ? Core.formatShortHours(m.totalSeconds) : "";
+            return `
+              <g class="bar-group ${isSelected ? "is-selected" : ""}"
+                 data-month="${m.month}"
+                 tabindex="0"
+                 role="button"
+                 aria-pressed="${isSelected}"
+                 aria-label="${view.year}年${m.month}月，阅读${Core.formatDuration(m.totalSeconds)}，${m.bookCount}本排行书籍">
+                <rect x="${padLeft + colW * i + 2}" y="${padTop}" width="${colW - 4}" height="${plotH + padBottom}" fill="transparent" />
+                <rect class="bar-rect ${isSelected ? "is-selected" : ""}"
+                      x="${x}" y="${y}" width="${barW}" height="${rawH}" rx="6" fill="${fill}" />
+                <text class="bar-label-top tabular" x="${cx}" y="${Math.max(14, y - 7)}" text-anchor="middle">${topLabel}</text>
+                <text class="bar-axis-label tabular" x="${cx}" y="${svgH - 8}" text-anchor="middle">${m.month}月</text>
+              </g>
+            `;
+          })
+          .join("");
+
+        return `
+          <svg class="chart-svg" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="none" id="monthlyChartSvg">
+            ${gridSvg}
+            ${barsSvg}
+          </svg>
+          <div class="chart-tooltip tabular" id="chartTooltip"></div>
+        `;
+      }
+
+      function renderBookRows(items, isReadonly, scopeYear, scopeMonth) {
+        if (!items || items.length === 0) {
+          return `<div class="empty-inline">该时段暂无可展示的阅读书籍记录${isReadonly ? "" : "，你可以点击右上角「+ 手动添加」补录"}。</div>`;
+        }
+        const maxTime = Math.max(1, ...items.map((b) => b.readTime));
+        return items
+          .map((item, idx) => {
+            const rank = idx + 1;
+            const rankCls = rank <= 3 ? `top-${rank}` : "";
+            const pct = Math.max(4, Math.round((item.readTime / maxTime) * 100));
+            const firstChar = escapeHtml((item.title || "书").trim().slice(0, 1));
+            const safeLink = Core.sanitizeBookLink(item.deepLink || "");
+            const coverInner = item.cover
+              ? `<img src="${escapeHtml(item.cover)}" alt="" referrerpolicy="no-referrer" loading="lazy" onerror="this.remove();" /><div class="book-cover-fallback" style="background:${coverGradient(item.title)};position:absolute;inset:0;z-index:-1;">${firstChar}</div>`
+              : `<div class="book-cover-fallback" style="background:${coverGradient(item.title)};">${firstChar}</div>`;
+            const coverHtml = safeLink
+              ? `<a class="book-cover-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" title="在微信读书中打开《${escapeHtml(item.title)}》">${coverInner}</a>`
+              : coverInner;
+
+            const titleHtml = safeLink
+              ? `<a class="book-title-link" href="${escapeHtml(safeLink)}" target="_blank" rel="noopener noreferrer" title="在微信读书中打开《${escapeHtml(item.title)}》"><span class="book-title-text">${escapeHtml(item.title)}</span><svg class="ext-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg></a>`
+              : `<span class="book-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</span>`;
+
+            const badges = [];
+            if (item.type === "album") badges.push(`<span class="badge badge-album">有声书</span>`);
+            if (item.isManual) badges.push(`<span class="badge badge-manual">手动补录</span>`);
+            for (const tag of item.tags || []) {
+              badges.push(`<span class="badge badge-tag">${escapeHtml(tag)}</span>`);
+            }
+
+            let actionHtml = "";
+            if (!isReadonly) {
+              if (item.isManual) {
+                const idsAttr = escapeHtml((item.entryIds || [item.id]).join(","));
+                actionHtml = `<button class="btn btn-danger-ghost" data-delete-manual="${idsAttr}" title="删除此手动补录">删除</button>`;
+              } else if (scopeMonth) {
+                actionHtml = `<button class="btn btn-danger-ghost" data-ignore-scope="month" data-ignore-year="${scopeYear}" data-ignore-month="${scopeMonth}" data-ignore-key="${escapeHtml(item.key)}" data-ignore-title="${escapeHtml(item.title)}" data-ignore-author="${escapeHtml(item.author)}" title="仅忽略 ${scopeYear}年${scopeMonth}月 的本书记录">忽略本月</button>`;
+              } else {
+                actionHtml = `<button class="btn btn-danger-ghost" data-ignore-scope="year" data-ignore-year="${scopeYear}" data-ignore-key="${escapeHtml(item.key)}" data-ignore-title="${escapeHtml(item.title)}" data-ignore-author="${escapeHtml(item.author)}" title="忽略 ${scopeYear}全年 的本书记录（不影响其他年份）">忽略本年</button>`;
+              }
+            }
+
+            return `
+              <div class="book-row">
+                <div class="book-rank tabular ${rankCls}">${String(rank).padStart(2, "0")}</div>
+                <div class="book-cover">${coverHtml}</div>
+                <div class="book-meta">
+                  <div class="book-title-line">
+                    ${titleHtml}
+                    ${badges.join("")}
+                  </div>
+                  <div class="book-author">${escapeHtml(item.author || (item.category ? item.category : "未知作者"))}</div>
+                </div>
+                <div class="book-bar-cell">
+                  <span class="book-duration tabular">${Core.formatDuration(item.readTime)}</span>
+                  <div class="book-progress-track">
+                    <div class="book-progress-fill ${item.isManual ? "is-manual" : ""}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <div class="book-actions">${actionHtml}</div>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      function renderInsights(view) {
+        const { timeDistribution, timeWord } = view.preferences || {};
+        const hasTime = timeDistribution && timeDistribution.some((v) => v > 0);
+        if (!hasTime) return "";
+
+        const maxTime = Math.max(1, ...timeDistribution);
+        const timeHtml = `
+          <section class="card insight-card">
+            <div class="section-head" style="margin-bottom:6px;">
+              <h2 class="section-title">阅读时段分布</h2>
+              <span class="section-hint">${escapeHtml(timeWord)}</span>
+            </div>
+            <div class="time-spark" aria-label="24小时阅读时段分布（6点至次日5点）">
+              ${timeDistribution
+            .map((sec, idx) => {
+              const hour = (idx + 6) % 24;
+              const hPct = sec > 0 ? Math.max(8, Math.round((sec / maxTime) * 100)) : 4;
+              const isPeak = sec > 0 && sec >= maxTime * 0.72;
+              return `<div class="time-col ${isPeak ? "peak" : ""}" style="height:${hPct}%" title="${String(hour).padStart(2, "0")}:00 — ${Core.formatDuration(sec)}"></div>`;
+            })
+            .join("")}
+            </div>
+            <div class="time-axis tabular">
+              <span>06:00</span><span>12:00</span><span>18:00</span><span>00:00</span><span>05:00</span>
+            </div>
+          </section>
+        `;
+
+        return `<div class="insights-grid">${timeHtml}</div>`;
+      }
+
+      function renderMain() {
+        renderHeader();
+        const main = document.getElementById("mainContent");
+        const isReadonly = Boolean(state.readonlySnapshot);
+
+        if (!hasData()) {
+          main.innerHTML = `
+            <section class="card empty-state">
+              <div class="empty-icon">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/>
+                </svg>
+              </div>
+              <h2>开始构建你的微信读书年度看板</h2>
+              <p>输入微信读书 API Key 一次性同步历史年份与月度数据，拉取完成即清空密钥。之后可按年切换、点击月份柱状图查看书籍排行，并一键导出单年独立 HTML 分享。</p>
+              <div class="empty-actions">
+                <button class="btn btn-primary" id="btnEmptySync">填入密钥同步数据</button>
+                <button class="btn" id="btnEmptyDemo">加载示例数据预览</button>
+              </div>
+            </section>
+          `;
+          document.getElementById("btnEmptySync").onclick = openSyncModal;
+          document.getElementById("btnEmptyDemo").onclick = () => {
+            state = Core.createDemoState();
+            ui.selectedYear = 2026;
+            ui.selectedMonth = null;
+            saveState();
+            renderMain();
+            showToast("已加载示例数据，可点击月份柱状图体验联动排行");
+          };
+          return;
+        }
+
+        const view = Core.computeYearView(state, ui.selectedYear);
+        const yearlySeries = isReadonly ? null : Core.computeYearlySeries(state);
+        const { summary, adjustments } = view;
+
+        const totalSub = `${summary.activeMonthsCount} 个月有阅读记录`;
+
+        const activeDayAvg =
+          summary.readDays > 0 ? `有效阅读日均 ${Core.formatDuration(Math.round(summary.totalSeconds / summary.readDays))}` : "单日满1分钟计为有效阅读";
+
+        let compareText = "按全年自然日平均计算";
+        if (typeof summary.compare === "number" && summary.compare !== 0) {
+          const pct = Math.abs(Math.round(summary.compare * 100));
+          compareText = summary.compare > 0 ? `较上年日均增长 ${pct}%` : `较上年日均下降 ${pct}%`;
+        }
+
+        const statPillsHtml =
+          summary.readStat.length > 0
+            ? `<div class="kpi-stat-pills">${summary.readStat
+              .map((s) => `<span class="stat-pill">${escapeHtml(s.stat)}<strong>${escapeHtml(s.counts)}</strong></span>`)
+              .join("")}</div>`
+            : `<div class="kpi-value tabular">${view.annualRanking.length} 本</div><div class="kpi-sub">本年进入排行的书籍</div>`;
+
+        const activeMonthObj = ui.selectedMonth ? view.months[ui.selectedMonth - 1] : null;
+        const rankingItems = ui.selectedMonth
+          ? view.monthRankings[String(ui.selectedMonth)] || []
+          : view.annualRanking;
+        const rankingTitle = ui.selectedMonth
+          ? `${view.year} 年 ${ui.selectedMonth} 月书籍排行`
+          : `${view.year} 年阅读书籍排行`;
+        const rankingSubtitle = ui.selectedMonth
+          ? `本月共阅读 ${Core.formatDuration(activeMonthObj.totalSeconds)} · 展示 ${rankingItems.length} 本`
+          : `全年共阅读 ${Core.formatDuration(summary.totalSeconds)} · 展示 ${rankingItems.length} 本${view.annualRankingFromMonths ? "（由各月排行汇总）" : ""}`;
+
+        const yearlyChartSectionHtml =
+          !isReadonly && yearlySeries && yearlySeries.years.length > 0
+            ? `
+          <section class="card chart-card" aria-label="历年阅读时长柱状图">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">历年阅读时长</h2>
+                <div class="section-hint">点击任意年份柱子切换该年总览、月度分布与年度书籍排行</div>
+              </div>
+              <span class="section-hint tabular">共 ${yearlySeries.years.length} 年 · 累计 ${Core.formatDuration(yearlySeries.totalSeconds)}</span>
+            </div>
+            <div class="chart-wrap">
+              ${renderYearlyChart(yearlySeries)}
+            </div>
+          </section>
+          `
+            : "";
+
+        const prefCategories = (view.preferences && view.preferences.categories) || [];
+        const hasCategoryCard = prefCategories.length > 0;
+        let categoryKpiCardHtml = "";
+        if (hasCategoryCard) {
+          const maxCatSec = Math.max(1, ...prefCategories.map((c) => c.readingTime));
+          categoryKpiCardHtml = `
+            <div class="card kpi-card kpi-card-category">
+              <div class="kpi-label">
+                <span>偏好分类</span>
+                <span style="font-size:12px;color:var(--ink-muted);font-weight:400;">${escapeHtml((view.preferences && view.preferences.categoryWord) || "")}</span>
+              </div>
+              <div class="kpi-cat-list">
+                ${prefCategories
+              .map((c) => {
+                const pct = Math.max(8, Math.round((c.readingTime / maxCatSec) * 100));
+                return `
+                      <div class="kpi-cat-row">
+                        <span class="kpi-cat-name">${escapeHtml(c.title)}</span>
+                        <div class="kpi-cat-bar-bg"><div class="kpi-cat-bar-fill" style="width:${pct}%"></div></div>
+                        <span class="kpi-cat-val tabular">${Core.formatDuration(c.readingTime)} · ${c.readingCount}本</span>
+                      </div>
+                    `;
+              })
+              .join("")}
+              </div>
+            </div>
+          `;
+        }
+
+        main.innerHTML = `
+          ${yearlyChartSectionHtml}
+
+          <section class="kpi-grid ${hasCategoryCard ? "has-category" : ""}" aria-label="年度阅读总览">
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>年度总阅读时长</span></div>
+              <div class="kpi-value tabular">${Core.formatDuration(summary.totalSeconds)}</div>
+              <div class="kpi-sub">${escapeHtml(totalSub)}</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>有效阅读天数</span></div>
+              <div class="kpi-value tabular">${summary.readDays} 天</div>
+              <div class="kpi-sub">${escapeHtml(activeDayAvg)}</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>自然日均时长</span></div>
+              <div class="kpi-value tabular">${Core.formatDuration(summary.dayAverageSeconds)}</div>
+              <div class="kpi-sub">${escapeHtml(compareText)}</div>
+            </div>
+            <div class="card kpi-card">
+              <div class="kpi-label"><span>阅读统计摘要</span></div>
+              ${statPillsHtml}
+            </div>
+            ${categoryKpiCardHtml}
+          </section>
+
+          <section class="card chart-card" aria-label="月度阅读时长柱状图">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">${view.year} 年月度阅读时长</h2>
+                <div class="section-hint">点击任意月份柱子查看该月书籍排行，再次点击返回全年</div>
+              </div>
+              ${ui.selectedMonth
+            ? `<span class="month-filter-chip">已选 ${ui.selectedMonth} 月 <button id="btnClearMonthChip" title="返回全年">×</button></span>`
+            : ""
+          }
+            </div>
+            <div class="chart-wrap">
+              ${renderMonthlyChart(view)}
+            </div>
+          </section>
+
+          <section class="card ranking-card" aria-label="阅读书籍排行">
+            <div class="section-head">
+              <div>
+                <h2 class="section-title">${rankingTitle}</h2>
+                <div class="section-hint tabular">${rankingSubtitle}</div>
+              </div>
+              ${ui.selectedMonth
+            ? `<button class="btn" id="btnBackToAnnual">返回全年排行</button>`
+            : ""
+          }
+            </div>
+            <div class="book-list">
+              ${renderBookRows(rankingItems, isReadonly, view.year, ui.selectedMonth)}
+            </div>
+          </section>
+
+          ${renderInsights(view)}
+        `;
+
+        bindYearlyChartEvents(yearlySeries);
+        bindChartEvents(view);
+        bindRankingEvents();
+      }
+
+      function bindYearlyChartEvents(yearlySeries) {
+        const svg = document.getElementById("yearlyChartSvg");
+        const tooltip = document.getElementById("yearlyChartTooltip");
+        if (!svg || !yearlySeries) return;
+
+        const yearMap = new Map(yearlySeries.years.map((item) => [Number(item.year), item]));
+        const selectYear = (y) => {
+          ui.selectedYear = Number(y);
+          ui.selectedMonth = null;
+          renderMain();
+        };
+
+        svg.querySelectorAll(".bar-group").forEach((g) => {
+          const y = Number(g.getAttribute("data-year"));
+          const yData = yearMap.get(y);
+
+          g.addEventListener("click", () => selectYear(y));
+          g.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              selectYear(y);
+            }
+          });
+
+          g.addEventListener("mouseenter", () => {
+            if (!tooltip || !yData) return;
+            const rect = g.getBoundingClientRect();
+            const wrapRect = svg.parentElement.getBoundingClientRect();
+            const left = rect.left - wrapRect.left + rect.width / 2;
+            tooltip.innerHTML = `<strong>${y}年</strong> · ${Core.formatDuration(yData.totalSeconds)} · ${yData.readDays}天 · ${yData.bookCount}本书`;
+            tooltip.style.left = `${Math.max(85, Math.min(wrapRect.width - 85, left))}px`;
+            tooltip.style.top = `4px`;
+            tooltip.classList.add("visible");
+          });
+
+          g.addEventListener("mouseleave", () => {
+            if (tooltip) tooltip.classList.remove("visible");
+          });
+        });
+      }
+
+      function bindChartEvents(view) {
+        const svg = document.getElementById("monthlyChartSvg");
+        const tooltip = document.getElementById("chartTooltip");
+        if (!svg) return;
+
+        const toggleMonth = (m) => {
+          ui.selectedMonth = ui.selectedMonth === m ? null : m;
+          renderMain();
+        };
+
+        svg.querySelectorAll(".bar-group").forEach((g) => {
+          const m = Number(g.getAttribute("data-month"));
+          const mData = view.months[m - 1];
+
+          g.addEventListener("click", () => toggleMonth(m));
+          g.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              toggleMonth(m);
+            }
+          });
+
+          g.addEventListener("mouseenter", () => {
+            if (!tooltip) return;
+            const rect = g.getBoundingClientRect();
+            const wrapRect = svg.parentElement.getBoundingClientRect();
+            const left = rect.left - wrapRect.left + rect.width / 2;
+            tooltip.innerHTML = `<strong>${view.year}年${m}月</strong> · ${Core.formatDuration(mData.totalSeconds)} · ${mData.bookCount}本书`;
+            tooltip.style.left = `${Math.max(70, Math.min(wrapRect.width - 70, left))}px`;
+            tooltip.style.top = `4px`;
+            tooltip.classList.add("visible");
+          });
+
+          g.addEventListener("mouseleave", () => {
+            if (tooltip) tooltip.classList.remove("visible");
+          });
+        });
+
+        const clearChip = document.getElementById("btnClearMonthChip");
+        if (clearChip) {
+          clearChip.onclick = () => {
+            ui.selectedMonth = null;
+            renderMain();
+          };
+        }
+        const backBtn = document.getElementById("btnBackToAnnual");
+        if (backBtn) {
+          backBtn.onclick = () => {
+            ui.selectedMonth = null;
+            renderMain();
+          };
+        }
+      }
+
+      function bindRankingEvents() {
+        document.querySelectorAll("[data-ignore-key]").forEach((btn) => {
+          btn.onclick = () => {
+            const scope = btn.getAttribute("data-ignore-scope") || "month";
+            const year = Number(btn.getAttribute("data-ignore-year"));
+            const month = Number(btn.getAttribute("data-ignore-month") || "0");
+            const bookKey = btn.getAttribute("data-ignore-key");
+            const title = btn.getAttribute("data-ignore-title") || "该书籍";
+            const author = btn.getAttribute("data-ignore-author") || "";
+
+            const storageKey =
+              scope === "month" && month > 0
+                ? Core.makeMonthIgnoreKey(year, month, bookKey)
+                : Core.makeYearIgnoreKey(year, bookKey);
+            const scopeLabel = scope === "month" && month > 0 ? `${year}年${month}月` : `${year}全年`;
+
+            state.ignoredBooks[storageKey] = {
+              key: storageKey,
+              scope: scope === "month" && month > 0 ? "month" : "year",
+              year,
+              month: scope === "month" && month > 0 ? month : null,
+              bookKey,
+              title,
+              author,
+              ignoredAt: new Date().toISOString(),
+            };
+            saveState();
+            renderMain();
+            showToast(`已忽略 ${scopeLabel} 的《${title}》`, "撤销", () => {
+              delete state.ignoredBooks[storageKey];
+              saveState();
+              renderMain();
+            });
+          };
+        });
+
+        document.querySelectorAll("[data-delete-manual]").forEach((btn) => {
+          btn.onclick = () => {
+            const ids = btn.getAttribute("data-delete-manual").split(",").filter(Boolean);
+            const removed = state.manualEntries.filter((e) => ids.includes(e.id));
+            state.manualEntries = state.manualEntries.filter((e) => !ids.includes(e.id));
+            saveState();
+            renderMain();
+            showToast("已删除手动补录记录", "撤销", () => {
+              state.manualEntries.push(...removed);
+              saveState();
+              renderMain();
+            });
+          };
+        });
+      }
+
+      /* ---------- Sync Logic (Full & Incremental) ---------- */
+      async function checkProxyHealth() {
+        const dot = document.getElementById("proxyStatusDot");
+        const text = document.getElementById("proxyStatusText");
+        const endpointInput = document.getElementById("endpointInput");
+        try {
+          const res = await fetch("/api/health", { cache: "no-store" });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ok) {
+              ui.proxyAvailable = true;
+              dot.className = "status-dot ok";
+              text.textContent = "本地转发代理已就绪（/api/weread），可直接拉取数据";
+              endpointInput.value = "/api/weread";
+              return;
+            }
+          }
+        } catch (_) { }
+        ui.proxyAvailable = false;
+        dot.className = "status-dot warn";
+        text.textContent = "未检测到本地代理：请在项目目录运行 python3 serve.py 后通过 http://127.0.0.1:8787 打开";
+      }
+
+      function updateSyncModeUI() {
+        const hasRealCache = !state.isDemo && Object.keys((state.raw && state.raw.years) || {}).length > 0 && Boolean(state.syncedAt);
+        const incBtn = document.getElementById("modeBtnIncremental");
+        const fullBtn = document.getElementById("modeBtnFull");
+        const incDesc = document.getElementById("modeDescIncremental");
+
+        if (!hasRealCache) {
+          ui.syncMode = "full";
+          incBtn.disabled = true;
+          incDesc.textContent = "首次同步需先执行全量同步";
+        } else {
+          incBtn.disabled = false;
+          incDesc.textContent = `仅刷新 ${formatDateTime(state.syncedAt).slice(0, 7)} 至今及缺失周期`;
+        }
+        incBtn.classList.toggle("active", ui.syncMode === "incremental");
+        fullBtn.classList.toggle("active", ui.syncMode === "full");
+      }
+
+      function openSyncModal() {
+        const hasRealCache = !state.isDemo && Object.keys((state.raw && state.raw.years) || {}).length > 0 && Boolean(state.syncedAt);
+        ui.syncMode = hasRealCache ? "incremental" : "full";
+        updateSyncModeUI();
+        document.getElementById("apiKeyInput").value = "";
+        document.getElementById("syncErrorBox").classList.remove("show");
+        document.getElementById("syncProgressBox").classList.remove("show");
+        openModal("modalSync");
+        checkProxyHealth();
+      }
+
+      async function callWeReadApi(endpoint, apiKey, payload) {
+        const body = Object.assign({}, payload, { skill_version: Core.SKILL_VERSION });
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${apiKey}`,
+          },
+          body: JSON.stringify(body),
+        });
+        let data;
+        try {
+          data = await resp.json();
+        } catch (_) {
+          throw new Error(`接口返回非 JSON 响应 (HTTP ${resp.status})`);
+        }
+        if (data && data.upgrade_info && data.upgrade_info.message) {
+          const banner = document.getElementById("upgradeBanner");
+          document.getElementById("upgradeBannerText").textContent = `微信读书接口提示升级：${data.upgrade_info.message}`;
+          banner.classList.add("show");
+        }
+        if (!resp.ok || (typeof data.errcode === "number" && data.errcode !== 0)) {
+          throw new Error(data.errmsg || data.errMsg || `接口调用失败 (code: ${data.errcode ?? resp.status})`);
+        }
+        return data;
+      }
+
+      async function runWithConcurrency(tasks, limit, onStep) {
+        let index = 0;
+        let completed = 0;
+        const results = new Array(tasks.length);
+        async function worker() {
+          while (index < tasks.length) {
+            const current = index++;
+            results[current] = await tasks[current]();
+            completed++;
+            if (onStep) onStep(completed, tasks.length);
+          }
+        }
+        const workers = Array.from({ length: Math.min(limit, tasks.length) }, () => worker());
+        await Promise.all(workers);
+        return results;
+      }
+
+      async function executeSync() {
+        if (ui.syncing) return;
+        const keyInput = document.getElementById("apiKeyInput");
+        let apiKey = (keyInput.value || "").trim();
+        const endpoint = (document.getElementById("endpointInput").value || "/api/weread").trim();
+        const errBox = document.getElementById("syncErrorBox");
+        const progBox = document.getElementById("syncProgressBox");
+        const progLabel = document.getElementById("syncProgressLabel");
+        const progPct = document.getElementById("syncProgressPct");
+        const progFill = document.getElementById("syncProgressFill");
+        const startBtn = document.getElementById("btnStartSync");
+
+        errBox.classList.remove("show");
+        if (!apiKey) {
+          errBox.textContent = "请先输入微信读书 API Key（WEREAD_API_KEY）。";
+          errBox.classList.add("show");
+          return;
+        }
+
+        const setProgress = (label, pct) => {
+          progLabel.textContent = label;
+          const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+          progPct.textContent = `${clamped}%`;
+          progFill.style.width = `${clamped}%`;
+        };
+
+        ui.syncing = true;
+        startBtn.disabled = true;
+        progBox.classList.add("show");
+        setProgress("正在拉取总览数据…", 5);
+
+        try {
+          const nowDate = new Date();
+          const overall = await callWeReadApi(endpoint, apiKey, {
+            api_name: "/readdata/detail",
+            mode: "overall",
+            baseTime: 0,
+          });
+
+          const baseExistingYears = state.isDemo ? {} : (state.raw && state.raw.years) || {};
+          const plan = Core.planYearSyncTargets(
+            overall,
+            baseExistingYears,
+            state.isDemo ? null : state.syncedAt,
+            ui.syncMode,
+            nowDate
+          );
+
+          const nextYears =
+            plan.effectiveMode === "full" ? {} : JSON.parse(JSON.stringify(baseExistingYears));
+
+          // Fetch annual data for target years
+          const yearsToFetch = plan.yearsToFetch;
+          const monthTasks = [];
+          for (let i = 0; i < yearsToFetch.length; i++) {
+            const y = yearsToFetch[i];
+            setProgress(`正在拉取 ${y} 年年度数据（${i + 1}/${yearsToFetch.length}）…`, 10 + ((i + 1) / Math.max(1, yearsToFetch.length)) * 25);
+            const annual = await callWeReadApi(endpoint, apiKey, {
+              api_name: "/readdata/detail",
+              mode: "annually",
+              baseTime: Core.getYearMidTimestamp(y),
+            });
+            const existingY = nextYears[String(y)] || { annual: null, months: {} };
+            nextYears[String(y)] = {
+              annual,
+              months: existingY.months || {},
+            };
+
+            const targetMonths = Core.planMonthSyncTargets(
+              y,
+              annual,
+              existingY,
+              plan.effectiveMode,
+              plan.lastSyncYM,
+              nowDate
+            );
+            for (const m of targetMonths) {
+              monthTasks.push({ year: y, month: m });
+            }
+          }
+
+          // Fetch monthly data concurrently (limit 3)
+          if (monthTasks.length > 0) {
+            setProgress(`正在拉取月度书籍明细（0/${monthTasks.length}）…`, 38);
+            await runWithConcurrency(
+              monthTasks.map((t) => async () => {
+                const mData = await callWeReadApi(endpoint, apiKey, {
+                  api_name: "/readdata/detail",
+                  mode: "monthly",
+                  baseTime: Core.getMonthMidTimestamp(t.year, t.month),
+                });
+                nextYears[String(t.year)].months[String(t.month)] = mData;
+              }),
+              3,
+              (done, total) => {
+                setProgress(`正在拉取月度书籍明细（${done}/${total}）…`, 38 + (done / total) * 52);
+              }
+            );
+          }
+
+          // Best-effort shelf sync for autocomplete hints + deepLink mapping
+          let shelfHints = (state.raw && state.raw.shelfHints) || [];
+          const bookLinks = Object.assign({}, (state.raw && state.raw.bookLinks) || {});
+          setProgress("正在获取书架与书籍外链…", 88);
+          try {
+            const shelf = await callWeReadApi(endpoint, apiKey, { api_name: "/shelf/sync" });
+            const books = Array.isArray(shelf.books) ? shelf.books : [];
+            const albums = Array.isArray(shelf.albums) ? shelf.albums : [];
+            for (const b of books) {
+              if (b && b.bookId && b.deepLink) {
+                const safe = Core.sanitizeBookLink(b.deepLink);
+                if (safe) bookLinks[String(b.bookId)] = safe;
+              }
+            }
+            shelfHints = [
+              ...books.map((b) => ({
+                bookId: b.bookId,
+                title: b.title,
+                author: b.author || "",
+                deepLink: Core.sanitizeBookLink(b.deepLink || ""),
+              })),
+              ...albums
+                .filter((a) => a && a.albumInfo)
+                .map((a) => ({
+                  bookId: a.albumInfo.albumId,
+                  title: a.albumInfo.name,
+                  author: a.albumInfo.authorName || "",
+                  deepLink: "",
+                })),
+            ];
+          } catch (_) {
+            // Non-fatal
+          }
+
+          // Backfill deepLink via /book/info for ranked books not currently on shelf
+          const missingLinkBookIds = new Set();
+          for (const yData of Object.values(nextYears)) {
+            const lists = [
+              (yData && yData.annual && yData.annual.readLongest) || [],
+              ...Object.values((yData && yData.months) || {}).map((m) => (m && m.readLongest) || []),
+            ];
+            for (const list of lists) {
+              for (const item of list) {
+                const b = item && item.book;
+                if (b && b.bookId) {
+                  const id = String(b.bookId);
+                  if (b.deepLink) {
+                    const safe = Core.sanitizeBookLink(b.deepLink);
+                    if (safe) bookLinks[id] = safe;
+                  } else if (!bookLinks[id]) {
+                    missingLinkBookIds.add(id);
+                  }
+                }
+              }
+            }
+          }
+
+          const idsToFetch = Array.from(missingLinkBookIds);
+          if (idsToFetch.length > 0) {
+            setProgress(`正在补充书籍外链（0/${idsToFetch.length}）…`, 92);
+            await runWithConcurrency(
+              idsToFetch.map((bookId) => async () => {
+                try {
+                  const info = await callWeReadApi(endpoint, apiKey, {
+                    api_name: "/book/info",
+                    bookId,
+                  });
+                  if (info && info.deepLink) {
+                    const safe = Core.sanitizeBookLink(info.deepLink);
+                    if (safe) bookLinks[bookId] = safe;
+                  }
+                } catch (_) {
+                  // Non-fatal per book
+                }
+              }),
+              3,
+              (done, total) => {
+                setProgress(`正在补充书籍外链（${done}/${total}）…`, 92 + (done / total) * 7);
+              }
+            );
+          }
+
+          state.isDemo = false;
+          state.syncedAt = nowDate.toISOString();
+          state.raw = {
+            overall,
+            years: nextYears,
+            shelfHints,
+            bookLinks,
+          };
+          const available = Core.getAvailableYears(state);
+          if (available.length > 0 && !available.includes(ui.selectedYear)) {
+            ui.selectedYear = available[0];
+          }
+          ui.selectedMonth = null;
+          saveState();
+          setProgress("同步完成！密钥已清空。", 100);
+          closeModal("modalSync");
+          renderMain();
+          showToast(
+            plan.effectiveMode === "incremental"
+              ? `增量同步完成（更新 ${yearsToFetch.length} 年 / ${monthTasks.length} 个月），密钥已清空`
+              : `全量同步完成（共 ${yearsToFetch.length} 年 / ${monthTasks.length} 个月），密钥已清空`
+          );
+        } catch (err) {
+          errBox.textContent = `同步失败：${err.message || err}`;
+          errBox.classList.add("show");
+        } finally {
+          // Strictly clear API key from DOM and memory regardless of outcome
+          apiKey = "";
+          keyInput.value = "";
+          ui.syncing = false;
+          startBtn.disabled = false;
+        }
+      }
+
+      /* ---------- Manual Add ---------- */
+      function openManualModal() {
+        const now = new Date();
+        document.getElementById("manualYear").value = String(ui.selectedYear || now.getFullYear());
+        document.getElementById("manualMonth").value = String(ui.selectedMonth || now.getMonth() + 1);
+        document.getElementById("manualTitle").value = "";
+        document.getElementById("manualAuthor").value = "";
+        document.getElementById("manualCategory").value = "";
+        document.getElementById("manualHours").value = "1";
+        document.getElementById("manualMinutes").value = "0";
+        document.getElementById("manualDeepLink").value = "";
+        document.getElementById("manualFinished").checked = false;
+
+        // Populate datalist from shelfHints
+        const datalist = document.getElementById("shelfTitleSuggestions");
+        const hints = (state.raw && state.raw.shelfHints) || [];
+        datalist.innerHTML = hints
+          .slice(0, 200)
+          .map((h) => `<option value="${escapeHtml(h.title)}">${escapeHtml(h.author || "")}</option>`)
+          .join("");
+
+        openModal("modalManual");
+      }
+
+      /* ---------- Ignored Books ---------- */
+      function openIgnoredModal() {
+        const listEl = document.getElementById("ignoredList");
+        const items = Object.values(state.ignoredBooks || {});
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="empty-inline" style="padding:16px;">暂无已忽略的书籍</div>`;
+        } else {
+          listEl.innerHTML = items
+            .map((item) => {
+              let scopeBadge = `<span class="badge badge-tag">全局</span>`;
+              if (item.scope === "month" && item.year && item.month) {
+                scopeBadge = `<span class="badge" style="background:var(--accent-soft);color:var(--accent-dark);">${item.year}年${item.month}月</span>`;
+              } else if (item.scope === "year" && item.year) {
+                scopeBadge = `<span class="badge badge-tag">${item.year}全年</span>`;
+              }
+              return `
+              <div class="ignored-item">
+                <div style="min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                    ${scopeBadge}
+                    <span style="font-weight:600;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(item.title)}</span>
+                  </div>
+                  <div style="font-size:12px;color:var(--ink-muted);margin-top:2px;">${escapeHtml(item.author || "未知作者")}</div>
+                </div>
+                <button class="btn" data-restore-key="${escapeHtml(item.key)}" style="padding:5px 10px;font-size:12px;flex-shrink:0;">恢复</button>
+              </div>
+            `;
+            })
+            .join("");
+          listEl.querySelectorAll("[data-restore-key]").forEach((btn) => {
+            btn.onclick = () => {
+              const key = btn.getAttribute("data-restore-key");
+              delete state.ignoredBooks[key];
+              saveState();
+              renderMain();
+              openIgnoredModal();
+              showToast("已恢复该书籍的阅读数据");
+            };
+          });
+        }
+        openModal("modalIgnored");
+      }
+
+      /* ---------- Export Single-Year Standalone HTML ---------- */
+      function exportSingleYearHtml() {
+        if (!hasData()) return;
+        const year = ui.selectedYear;
+        const snapshot = Core.buildExportSnapshot(state, year, new Date());
+        // Clone current document cleanly without runtime DOM state
+        const docClone = document.documentElement.cloneNode(true);
+        docClone.removeAttribute("data-theme");
+        // Reset dynamic DOM containers so the exported HTML starts clean and renders from embedded snapshot
+        const mainEl = docClone.querySelector("#mainContent");
+        if (mainEl) mainEl.innerHTML = "";
+        const apiInput = docClone.querySelector("#apiKeyInput");
+        if (apiInput) apiInput.setAttribute("value", "");
+        const toastEl = docClone.querySelector("#toast");
+        if (toastEl) toastEl.classList.remove("show");
+        docClone.querySelectorAll(".modal-backdrop.open").forEach((m) => m.classList.remove("open"));
+
+        const rawHtml = "<!DOCTYPE html>\n" + docClone.outerHTML;
+        const finalHtml = Core.buildExportHtml(rawHtml, snapshot);
+
+        const blob = new Blob([finalHtml], { type: "text/html;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `weread-${year}-reading-report.html`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast(`已导出 ${year} 年独立单页 HTML（不含密钥与已忽略书籍）`);
+      }
+
+      /* ---------- Backup JSON ---------- */
+      function exportBackupJson() {
+        const backup = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          syncedAt: state.syncedAt,
+          raw: state.raw,
+          ignoredBooks: state.ignoredBooks,
+          manualEntries: state.manualEntries,
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `weread-kanban-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("已导出 JSON 备份文件");
+      }
+
+      /* ---------- Event Wiring ---------- */
+      function initEvents() {
+        document.getElementById("yearSelect").addEventListener("change", (e) => {
+          ui.selectedYear = Number(e.target.value);
+          ui.selectedMonth = null;
+          renderMain();
+        });
+
+        document.getElementById("btnOpenSync").onclick = openSyncModal;
+        document.getElementById("btnOpenManual").onclick = openManualModal;
+        document.getElementById("btnOpenIgnored").onclick = openIgnoredModal;
+        document.getElementById("btnExportHtml").onclick = exportSingleYearHtml;
+        document.getElementById("btnOpenBackup").onclick = () => openModal("modalBackup");
+        document.getElementById("btnDismissUpgrade").onclick = () => {
+          document.getElementById("upgradeBanner").classList.remove("show");
+        };
+
+        document.querySelectorAll("[data-close-modal]").forEach((btn) => {
+          btn.onclick = () => {
+            const id = btn.getAttribute("data-close-modal");
+            if (id === "modalSync") {
+              document.getElementById("apiKeyInput").value = "";
+            }
+            closeModal(id);
+          };
+        });
+
+        document.querySelectorAll(".modal-backdrop").forEach((backdrop) => {
+          backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) {
+              if (backdrop.id === "modalSync") {
+                document.getElementById("apiKeyInput").value = "";
+              }
+              backdrop.classList.remove("open");
+            }
+          });
+        });
+
+        document.querySelectorAll("[data-sync-mode]").forEach((btn) => {
+          btn.onclick = () => {
+            if (btn.disabled) return;
+            ui.syncMode = btn.getAttribute("data-sync-mode");
+            updateSyncModeUI();
+          };
+        });
+
+        document.getElementById("btnStartSync").onclick = executeSync;
+
+        // Auto-fill author when selecting a shelf suggestion
+        document.getElementById("manualTitle").addEventListener("change", (e) => {
+          const val = e.target.value.trim();
+          const match = ((state.raw && state.raw.shelfHints) || []).find((h) => h.title === val);
+          if (match) {
+            if (match.author && !document.getElementById("manualAuthor").value.trim()) {
+              document.getElementById("manualAuthor").value = match.author;
+            }
+            if (match.deepLink && !document.getElementById("manualDeepLink").value.trim()) {
+              document.getElementById("manualDeepLink").value = match.deepLink;
+            }
+          }
+        });
+
+        document.getElementById("manualForm").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const year = Number(document.getElementById("manualYear").value);
+          const month = Number(document.getElementById("manualMonth").value);
+          const title = document.getElementById("manualTitle").value.trim();
+          const author = document.getElementById("manualAuthor").value.trim();
+          const category = document.getElementById("manualCategory").value.trim();
+          const hours = Math.max(0, Number(document.getElementById("manualHours").value) || 0);
+          const minutes = Math.max(0, Number(document.getElementById("manualMinutes").value) || 0);
+          const deepLink = Core.sanitizeBookLink(document.getElementById("manualDeepLink").value || "");
+          const finished = document.getElementById("manualFinished").checked;
+          const durationSeconds = hours * 3600 + minutes * 60;
+
+          if (!title || durationSeconds <= 0) {
+            showToast("请填写书名且阅读时长需大于 0 分钟");
+            return;
+          }
+
+          state.manualEntries.push({
+            id: `m_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+            year,
+            month,
+            title,
+            author,
+            category,
+            deepLink,
+            durationSeconds,
+            finished,
+            createdAt: new Date().toISOString(),
+          });
+          ui.selectedYear = year;
+          saveState();
+          closeModal("modalManual");
+          renderMain();
+          showToast(`已添加《${title}》（${year}年${month}月 · ${Core.formatDuration(durationSeconds)}）`);
+        });
+
+        document.getElementById("btnExportJson").onclick = exportBackupJson;
+        document.getElementById("btnImportJson").onclick = () => {
+          document.getElementById("importJsonFile").click();
+        };
+        document.getElementById("importJsonFile").addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            const parsed = JSON.parse(text);
+            if (!parsed || typeof parsed !== "object" || !parsed.raw) {
+              throw new Error("无效的备份文件格式");
+            }
+            state = {
+              version: 1,
+              syncedAt: parsed.syncedAt || null,
+              isDemo: false,
+              raw: parsed.raw,
+              ignoredBooks: parsed.ignoredBooks || {},
+              manualEntries: Array.isArray(parsed.manualEntries) ? parsed.manualEntries : [],
+              readonlySnapshot: null,
+            };
+            const years = Core.getAvailableYears(state);
+            ui.selectedYear = years.length > 0 ? years[0] : new Date().getFullYear();
+            ui.selectedMonth = null;
+            saveState();
+            closeModal("modalBackup");
+            renderMain();
+            showToast("已成功导入 JSON 备份");
+          } catch (err) {
+            showToast(`导入失败：${err.message || err}`);
+          } finally {
+            e.target.value = "";
+          }
+        });
+
+        document.getElementById("btnLoadDemoFromBackup").onclick = () => {
+          state = Core.createDemoState();
+          ui.selectedYear = 2026;
+          ui.selectedMonth = null;
+          saveState();
+          closeModal("modalBackup");
+          renderMain();
+          showToast("已加载示例数据");
+        };
+
+        document.getElementById("btnClearAllData").onclick = () => {
+          if (!window.confirm("确定清空当前浏览器的所有微信读书看板本地缓存、忽略列表与手动补录吗？")) {
+            return;
+          }
+          localStorage.removeItem(Core.STORAGE_KEY);
+          state = {
+            version: 1,
+            syncedAt: null,
+            isDemo: false,
+            raw: { overall: null, years: {}, shelfHints: [] },
+            ignoredBooks: {},
+            manualEntries: [],
+            readonlySnapshot: null,
+          };
+          ui.selectedMonth = null;
+          closeModal("modalBackup");
+          renderMain();
+          showToast("已清空本地数据");
+        };
+      }
+
+      const THEME_META = {
+        system: {
+          label: "跟随系统",
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>`,
+        },
+        light: {
+          label: "浅色",
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>`,
+        },
+        dark: {
+          label: "深色",
+          icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>`,
+        },
+      };
+
+      function readSavedThemeMode() {
+        try {
+          return Core.normalizeThemeMode(localStorage.getItem(Core.THEME_STORAGE_KEY));
+        } catch (_) {
+          return "system";
+        }
+      }
+
+      function saveThemeMode(mode) {
+        try {
+          if (mode === "system") {
+            localStorage.removeItem(Core.THEME_STORAGE_KEY);
+          } else {
+            localStorage.setItem(Core.THEME_STORAGE_KEY, mode);
+          }
+        } catch (_) { }
+      }
+
+      function applyThemeMode(mode) {
+        const normalized = Core.normalizeThemeMode(mode);
+        ui.themeMode = normalized;
+        if (normalized === "light" || normalized === "dark") {
+          document.documentElement.dataset.theme = normalized;
+        } else {
+          delete document.documentElement.dataset.theme;
+        }
+        const meta = THEME_META[normalized];
+        const btn = document.getElementById("btnThemeToggle");
+        const iconEl = document.getElementById("themeToggleIcon");
+        const labelEl = document.getElementById("themeToggleLabel");
+        if (iconEl) iconEl.innerHTML = meta.icon;
+        if (labelEl) labelEl.textContent = meta.label;
+        if (btn) {
+          btn.setAttribute("aria-label", `切换主题（当前：${meta.label}）`);
+          btn.setAttribute("title", `当前外观：${meta.label}，点击切换（跟随系统 / 浅色 / 深色）`);
+        }
+      }
+
+      function initTheme() {
+        applyThemeMode(readSavedThemeMode());
+        const btn = document.getElementById("btnThemeToggle");
+        if (btn) {
+          btn.onclick = () => {
+            const next = Core.nextThemeMode(ui.themeMode);
+            saveThemeMode(next);
+            applyThemeMode(next);
+          };
+        }
+      }
+
+      loadState();
+      initTheme();
+      initEvents();
+      renderMain();
+    })();
+  </script>
+</body>
+
+</html>
