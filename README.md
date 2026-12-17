@@ -2,7 +2,7 @@
 
 零外部依赖的单页 HTML 微信读书阅读看板应用
 
-
+<img width="1057" height="681" alt="image" src="https://github.com/user-attachments/assets/8c9e97cf-dfc3-437a-b715-ef552f21b53b" />
 
 ## 核心功能
 
